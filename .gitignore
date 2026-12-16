@@ -1,0 +1,9 @@
+node_modules/
+work/
+private/
+.env*
+*.log
+.vite/
+*.local
+*.backup.json
+
