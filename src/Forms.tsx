@@ -13,6 +13,8 @@ import {
 import {
   contexts,
   dateStr,
+  checkIn,
+  pretty,
   days,
   decode,
   empty,
@@ -312,6 +314,7 @@ export function Gym(p: FormProps) {
     };
     p.save({
       ...p.db,
+      skipped: p.db.skipped?.filter((d) => d !== w.date),
       entries: [w, ...p.db.entries.filter((e) => e.id !== w.id)],
     });
   }
@@ -528,7 +531,9 @@ export function Settings(p: FormProps) {
       </label>
       <p>
         Тренировки по вторникам, четвергам и субботам. Планы А и Б чередуются
-        после записи занятия.
+        после записи занятия. Своя тренировка идёт в зачёт недели, очередь А и Б
+        сохраняется. Три разных дня с понедельника по воскресенье закрывают
+        недельный план.
       </p>
       <Actions {...p} />
     </form>
@@ -549,16 +554,27 @@ function download(text: string, name: string) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
-export function Export({ db }: { db: DB }) {
-  const [period, set] = useState(0),
+export function Export({
+  db,
+  weekly,
+  save,
+  today,
+}: {
+  db: DB;
+  weekly: boolean;
+  save?: FormProps["save"];
+  today: string;
+}) {
+  const [period, set] = useState(weekly ? -1 : 0),
     [copied, copy] = useState(false);
-  const data = {
-    ...db,
-    entries: recent(db).filter(
-      (e) => !period || e.date >= shift(dateStr(), 1 - period),
-    ),
-  };
-  const body = report(data);
+  const review = checkIn(db, today);
+  const from =
+    period === -1 ? review.from : period ? shift(today, 1 - period) : undefined;
+  const until = period === -1 ? review.until : today;
+  const body = report(db, from, until);
+  const hasData =
+    db.entries.some((e) => e.date >= review.from && e.date <= review.until) ||
+    db.skipped?.some((d) => d >= review.from && d <= review.until);
   return (
     <>
       <label>
@@ -570,11 +586,20 @@ export function Export({ db }: { db: DB }) {
             copy(false);
           }}
         >
+          <option value="-1">
+            Неделя · {pretty(review.from)} – {pretty(review.until)}
+          </option>
           <option value="0">Всё время</option>
           <option value="7">7 дней</option>
           <option value="30">30 дней</option>
         </select>
       </label>
+      {period === -1 && (
+        <p>
+          Проверь текст, скопируй и вставь его в свой чат по набору массы.
+          Заметки тоже попадут в отчёт. Автоматической отправки нет.
+        </p>
+      )}
       <textarea
         className="report"
         aria-label="Текст для чата"
@@ -614,6 +639,43 @@ export function Export({ db }: { db: DB }) {
           </button>
         )}
       </div>
+      {period === -1 && save && (
+        <>
+          {review.sent ? (
+            <button
+              className="soft wide"
+              onClick={() =>
+                save({ ...db, sentWeek: undefined, remindAfter: undefined })
+              }
+            >
+              Снять отметку об отправке
+            </button>
+          ) : (
+            <button
+              className="soft wide"
+              disabled={!hasData}
+              onClick={() =>
+                save({ ...db, sentWeek: review.end, remindAfter: undefined })
+              }
+            >
+              <Check />Я отправил отчёт
+            </button>
+          )}
+          {review.due && (
+            <button
+              className="soft wide"
+              onClick={() => save({ ...db, remindAfter: shift(today, 1) })}
+            >
+              Напомнить завтра
+            </button>
+          )}
+          <p>
+            Напоминание появляется после трёх тренировочных дней или в
+            воскресенье. Отметка закрывает неделю по {pretty(review.end, true)}{" "}
+            включительно.
+          </p>
+        </>
+      )}
       <hr />
       <h2>Резервная копия</h2>
       <p>

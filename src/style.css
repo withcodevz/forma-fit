@@ -1162,3 +1162,149 @@ hr {
     width: 51%;
   }
 }
+
+.weekly {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  margin-bottom: 20px;
+  background: linear-gradient(110deg, #222326, #1b1c20 60%);
+}
+.weekly > div {
+  min-width: 0;
+}
+.weekly .row strong,
+.weekly .route {
+  color: var(--gold);
+  font-size: 14px;
+}
+.weekly .route {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.weekly p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 0 0;
+}
+.weekly .link {
+  min-height: 38px;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 17px 0 13px;
+}
+.strip > div {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.strip span {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  height: 37px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-top: 6px;
+}
+.strip .planned span {
+  background: #393225;
+  color: var(--gold);
+  border-color: #665434;
+}
+.strip .done span {
+  background: #203b34;
+  color: var(--green);
+}
+.strip .missed span {
+  color: #ffb6a2;
+}
+.strip [aria-current] span {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.todo {
+  border-left: 1px solid #393a3e;
+  padding-left: 28px;
+}
+.todo h2 {
+  margin-bottom: 8px;
+}
+.todo button:not(.link) {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  min-height: 42px;
+  padding: 9px 0;
+  border-bottom: 1px solid #34353a;
+}
+.todo button span {
+  flex: 1;
+}
+.todo button small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  margin-top: 2px;
+}
+.todo button:not(.link) svg {
+  width: 18px;
+  color: var(--muted);
+}
+.todo button.urgent,
+.todo button.urgent svg {
+  color: var(--gold);
+}
+.todo button.urgent {
+  background: #383121;
+  padding: 10px;
+  border-radius: 10px;
+}
+@media (max-width: 820px) {
+  .weekly {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .todo {
+    border-top: 1px solid #393a3e;
+    border-left: none;
+    padding: 14px 0 0;
+  }
+  .todo h2 {
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+  .strip {
+    gap: 4px;
+  }
+  .weekly p {
+    font-size: 13px;
+  }
+  .weekly .link {
+    min-height: 42px;
+  }
+}
+
+.gaps {
+  font-size: 13px;
+  color: var(--muted);
+}
+.gaps summary {
+  cursor: pointer;
+  padding: 9px 0;
+  font-weight: 650;
+}
+.gaps button {
+  color: var(--gold);
+}

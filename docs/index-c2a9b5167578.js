@@ -62,5 +62,1203 @@ ${t.join(`
 
       `)}return o.write(`payload.value = newResult;`),o.write(`return payload;`),o.compile()},o,s=vt,c=!mn.jitless,l=c&&yt.value,u=t.catchall,d;e._zod.parse=(i,f)=>{d??=r.value;let p=i.value;return s(p)?c&&l&&f?.async===!1&&f.jitless!==!0?(o||=a(t.shape),i=o(i,f),u?Wi([],p,i,f,d,e,f?.abortEarly===!0):i):n(i,f):(i.issues.push({expected:`object`,code:`invalid_type`,input:p,inst:e}),i)}});function qi(e,t,n,r){for(let n of e)if(n.issues.length===0)return t.value=n.value,t;let i=e.filter(e=>!Rt(e));return i.length===1?(t.value=i[0].value,i[0]):(t.issues.push({code:`invalid_union`,input:t.value,inst:n,errors:e.map(e=>e.issues.map(e=>Wt(e,r,hn())))}),t)}var Ji=M(`$ZodUnion`,(e,t)=>{Ur.init(e,t),j(e,`optin`,e=>e.def.options.some(e=>e._zod.optin===`defaulted`)?`defaulted`:e.def.options.some(e=>e._zod.optin!==void 0)?`optional`:void 0),j(e,`optout`,e=>e.def.options.some(e=>e._zod.optout===`optional`)?`optional`:void 0),j(e,`values`,e=>{if(e.def.options.every(e=>e._zod.values))return new Set(e.def.options.flatMap(e=>Array.from(e._zod.values)))}),j(e,`pattern`,e=>{if(e.def.options.every(e=>e._zod.pattern)){let t=e.def.options.map(e=>e._zod.pattern);return RegExp(`^(${t.map(e=>at(e.source)).join(`|`)})$`)}});let n=t.options.length===1?t.options[0]._zod.run:null;e._zod.parse=(r,i)=>{if(n)return n(r,i);let a=!1,o=[];for(let e of t.options){let t=e._zod.run({value:r.value,issues:[]},i);if(t instanceof Promise)o.push(t),a=!0;else{if(t.issues.length===0)return t;o.push(t)}}return a?Promise.all(o).then(t=>qi(t,r,e,i)):qi(o,r,e,i)}});function Yi(e){let t=new Map;for(let n of e.options){let r=n._zod.propValues?.[e.discriminator];if(!r||r.size===0)throw Error(`Invalid discriminated union option at index "${e.options.indexOf(n)}"`);for(let e of r)if(t.has(e)){if(e!==void 0)throw Error(`Duplicate discriminator value "${String(e)}"`);t.set(e,null)}else t.set(e,n)}return t}var Xi=M(`$ZodDiscriminatedUnion`,(e,t)=>{t.inclusive=!1,Ji.init(e,t);let n=e._zod.parse;j(e,`propValues`,e=>{let t={},n=0;for(let r of e.def.options){let i=r._zod.propValues;if(!i||Object.keys(i).length===0)throw Error(`Invalid discriminated union option at index "${e.def.options.indexOf(r)}"`);i[e.def.discriminator]?.has(void 0)&&n++;for(let[e,n]of Object.entries(i)){Object.prototype.hasOwnProperty.call(t,e)||st(t,e,new Set);for(let r of n)t[e].add(r)}}return!e.def.unionFallback&&n>1&&t[e.def.discriminator]?.delete(void 0),t}),t.options.forEach((e,n)=>{let r=ct(e._zod.def);if(r&&!Object.prototype.hasOwnProperty.call(r,t.discriminator))throw Error(`Invalid discriminated union option at index "${n}"`)});let r=rt(()=>Yi(t));e._zod.parse=(i,a)=>{let o=i.value;if(!vt(o))return i.issues.push({code:`invalid_type`,expected:`object`,input:o,inst:e}),i;let s=o?.[t.discriminator],c=r.value.get(s);return c&&(s!==void 0||a.direction!==`backward`)?c._zod.run(i,a):t.unionFallback||a.direction===`backward`?n(i,a):(i.issues.push({code:`invalid_union`,errors:[],note:`No matching discriminator`,discriminator:t.discriminator,options:Array.from(r.value.keys()).filter(e=>r.value.get(e)!==null),input:o,path:[t.discriminator],inst:e}),i)}}),Zi=M(`$ZodIntersection`,(e,t)=>{Ur.init(e,t),e._zod.parse=(e,n)=>{let r=e.value,i=t.left._zod.run({value:r,issues:[]},n),a=t.right._zod.run({value:r,issues:[]},n);return i instanceof Promise||a instanceof Promise?Promise.all([i,a]).then(([t,n])=>$i(e,t,n)):$i(e,i,a)}});function Qi(e,t){if(e===t||e instanceof Date&&t instanceof Date&&+e==+t)return{valid:!0,data:e};if(bt(e)&&bt(t)){let n=Object.keys(t),r=Object.keys(e).filter(e=>n.indexOf(e)!==-1),i={...e,...t};Object.prototype.hasOwnProperty.call(i,`__proto__`)&&delete i.__proto__;for(let n of r){if(n===`__proto__`)continue;let r=Qi(e[n],t[n]);if(!r.valid)return{valid:!1,mergeErrorPath:[n,...r.mergeErrorPath]};i[n]=r.data}return{valid:!0,data:i}}if(Array.isArray(e)&&Array.isArray(t)){if(e.length!==t.length)return{valid:!1,mergeErrorPath:[]};let n=[];for(let r=0;r<e.length;r++){let i=Qi(e[r],t[r]);if(!i.valid)return{valid:!1,mergeErrorPath:[r,...i.mergeErrorPath]};n.push(i.data)}return{valid:!0,data:n}}return{valid:!1,mergeErrorPath:[]}}function $i(e,t,n){let r=new Map,i,a=new Map,o=(e,t)=>{let n;if(e.code===`unrecognized_keys`&&!e.path?.length)i??=e,n=e.keys;else if(e.code===`invalid_key`&&e.origin===`record`&&e.path?.length===1){let t=String(e.path[0]);a.has(t)||a.set(t,e),n=[t]}else return!1;for(let e of n)r.has(e)||r.set(e,{}),r.get(e)[t]=!0;return!0};for(let n of t.issues)o(n,`l`)||e.issues.push(n);for(let t of n.issues)o(t,`r`)||e.issues.push(t);let s=[...r].filter(([,e])=>e.l&&e.r).map(([e])=>e);if(s.length){let t=i?s.filter(e=>i.keys.includes(e)):[];t.length&&e.issues.push({...i,keys:t});for(let n of s)!t.includes(n)&&a.has(n)&&e.issues.push(a.get(n))}let c=Qi(t.value,n.value);if(!c.valid){if(Rt(e))return e;throw Error(`Unmergable intersection. Error path: ${JSON.stringify(c.mergeErrorPath)}`)}return e.value=c.data,e}var ea=M(`$ZodRecord`,(e,t)=>{Ur.init(e,t);let n=mn.memoizer;n?.attach(e),e._zod.parse=(r,i)=>{let a=r.value;if(!bt(a))return r.issues.push({expected:`record`,code:`invalid_type`,input:a,inst:e}),r;let o=[],s=t.keyType._zod.values;if(s&&!t.partial){r.value=n?n.alloc(e,r,{},i):{};let c=new Set;for(let n of s)if(typeof n==`string`||typeof n==`number`||typeof n==`symbol`){if(c.add(typeof n==`number`?n.toString():n),n===`__proto__`)continue;let s=t.keyType._zod.run({value:n,issues:[]},i);if(s instanceof Promise)throw Error(`Async schemas not supported in object keys currently`);if(s.issues.length){r.issues.push({code:`invalid_key`,origin:`record`,issues:s.issues.map(e=>Wt(e,i,hn())),input:n,path:[n],inst:e});continue}let l=s.value;if(l===`__proto__`)continue;let u=t.valueType._zod.run({value:a[n],issues:[]},i);u instanceof Promise?o.push(u.then(e=>{e.issues.length&&r.issues.push(...Bt(n,e.issues)),r.value[l]=e.value})):(u.issues.length&&r.issues.push(...Bt(n,u.issues)),r.value[l]=u.value)}let l;for(let e in a)if(!c.has(e)){if(t.mode===`loose`){if(e===`__proto__`)continue;r.value[e]=a[e]}else l??=[],l.push(e)}l&&l.length>0&&r.issues.push({code:`unrecognized_keys`,input:a,inst:e,keys:l,continue:!0})}else{r.value=n?n.alloc(e,r,{},i):{};let c;for(let n of Reflect.ownKeys(a)){if(n===`__proto__`||!Object.prototype.propertyIsEnumerable.call(a,n))continue;let l=t.keyType._zod.run({value:n,issues:[]},i);if(l instanceof Promise)throw Error(`Async schemas not supported in object keys currently`);if(typeof n==`string`&&yr.test(n)&&l.issues.length){let e=t.keyType._zod.run({value:Number(n),issues:[]},i);if(e instanceof Promise)throw Error(`Async schemas not supported in object keys currently`);e.issues.length===0&&(l=e)}if(l.issues.length){t.mode===`loose`?r.value[n]=a[n]:s?(c??=[],c.push(n)):r.issues.push({code:`invalid_key`,origin:`record`,issues:l.issues.map(e=>Wt(e,i,hn())),input:n,path:[n],inst:e});continue}let u=l.value;if(u===`__proto__`)continue;let d=t.valueType._zod.run({value:a[n],issues:[]},i);d instanceof Promise?o.push(d.then(e=>{e.issues.length&&r.issues.push(...Bt(n,e.issues)),r.value[u]=e.value})):(d.issues.length&&r.issues.push(...Bt(n,d.issues)),r.value[u]=d.value)}c&&c.length>0&&r.issues.push({code:`unrecognized_keys`,input:a,inst:e,keys:c,continue:!0})}return o.length?Promise.all(o).then(()=>r):r}}),ta=M(`$ZodEnum`,(e,t)=>{Ur.init(e,t);let n=$e(t.entries),r=new Set(n);e._zod.values=r,j(e,`pattern`,e=>{let t=$e(e.def.entries).filter(e=>St.has(typeof e));return RegExp(t.length?`^(${t.map(e=>Ct(e.toString())).join(`|`)})$`:`^[^\\s\\S]$`)}),e._zod.parse=(t,i)=>{let a=t.value;return r.has(a)||t.issues.push({code:`invalid_value`,values:n,input:a,inst:e}),t}}),na=M(`$ZodLiteral`,(e,t)=>{Ur.init(e,t);let n=new Set(t.values);e._zod.values=n,j(e,`pattern`,e=>{let t=e.def.values;return RegExp(t.length?`^(${t.map(e=>typeof e==`string`?Ct(e):e?Ct(e.toString()):String(e)).join(`|`)})$`:`^[^\\s\\S]$`)}),e._zod.parse=(r,i)=>{let a=r.value;return n.has(a)||r.issues.push({code:`invalid_value`,values:t.values,input:a,inst:e}),r}}),ra=M(`$ZodTransform`,(e,t)=>{Ur.init(e,t),e._zod.optin=`optional`,mn.memoizer?.guard(e),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new pn(e.constructor.name);let i=t.transform(n.value,n);if(r.async)return(i instanceof Promise?i:Promise.resolve(i)).then(e=>(n.value=e,n));if(i instanceof Promise)throw new fn;return n.value=i,n}});function ia(e,t){return e.value=t.issues.length?void 0:t.value,e}var aa=M(`$ZodOptional`,(e,t)=>{Ur.init(e,t),j(e,`optin`,e=>e.def.innerType._zod.optin===`defaulted`?`defaulted`:`optional`),e._zod.optout=`optional`,j(e,`values`,e=>{let t=e.def.innerType._zod.values;return t?new Set([...t,void 0]):void 0}),j(e,`pattern`,e=>{let t=e.def.innerType._zod.pattern;return t?RegExp(`^(${at(t.source)})?$`):void 0}),e._zod.parse=(e,n)=>{if(e.value===void 0){if(t.innerType._zod.optin!==`defaulted`)return e;let r=t.innerType._zod.run({value:e.value,issues:[]},n);return r instanceof Promise?r.then(t=>ia(e,t)):ia(e,r)}return t.innerType._zod.run(e,n)}}),oa=M(`$ZodExactOptional`,(e,t)=>{aa.init(e,t),j(e,`values`,e=>e.def.innerType._zod.values),j(e,`pattern`,e=>e.def.innerType._zod.pattern),e._zod.parse=(e,n)=>t.innerType._zod.run(e,n)}),sa=M(`$ZodNullable`,(e,t)=>{Ur.init(e,t),j(e,`optin`,e=>e.def.innerType._zod.optin),j(e,`optout`,e=>e.def.innerType._zod.optout),j(e,`pattern`,e=>{let t=e.def.innerType._zod.pattern;return t?RegExp(`^(${at(t.source)}|null)$`):void 0}),j(e,`values`,e=>e.def.innerType._zod.values?new Set([...e.def.innerType._zod.values,null]):void 0),e._zod.parse=(e,n)=>e.value===null?e:t.innerType._zod.run(e,n)}),ca=M(`$ZodDefault`,(e,t)=>{Ur.init(e,t),e._zod.optin=`defaulted`,j(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);if(e.value===void 0)return e.value=t.defaultValue,e;let r=t.innerType._zod.run(e,n);return r instanceof Promise?r.then(e=>la(e,t)):la(r,t)}});function la(e,t){return e.value===void 0&&(e.value=t.defaultValue),e}var P=M(`$ZodPrefault`,(e,t)=>{Ur.init(e,t),e._zod.optin=`defaulted`,j(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>(n.direction===`backward`||e.value===void 0&&(e.value=t.defaultValue),t.innerType._zod.run(e,n))}),F=M(`$ZodNonOptional`,(e,t)=>{Ur.init(e,t),j(e,`values`,e=>{let t=e.def.innerType._zod.values;return t?new Set([...t].filter(e=>e!==void 0)):void 0}),e._zod.parse=(n,r)=>{let i=t.innerType._zod.run(n,r);return i instanceof Promise?i.then(t=>ua(t,e)):ua(i,e)}});function ua(e,t){return!e.issues.length&&e.value===void 0&&e.issues.push({code:`invalid_type`,expected:`nonoptional`,input:e.value,inst:t}),e}function da(e,t,n,r){return t.issues.length?(e.value=n.catchValue({...t,value:e.value,error:{issues:t.issues.map(e=>Wt(e,r,hn()))},input:e.value}),e):(e.value=t.value,t.memo&&(e.memo=!0),e)}var fa=M(`$ZodCatch`,(e,t)=>{Ur.init(e,t),j(e,`optin`,e=>e.def.innerType._zod.optin===`defaulted`?`defaulted`:`optional`),j(e,`optout`,e=>e.def.innerType._zod.optout),j(e,`values`,e=>e.def.innerType._zod.values),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);let r=t.innerType._zod.run({value:e.value,issues:[]},n);return r instanceof Promise?r.then(r=>da(e,r,t,n)):da(e,r,t,n)}}),pa=M(`$ZodPipe`,(e,t)=>{Ur.init(e,t),j(e,`values`,e=>e.def.in._zod.values),j(e,`optin`,e=>e.def.in._zod.optin),j(e,`optout`,e=>e.def.out._zod.optout),j(e,`propValues`,e=>e.def.in._zod.propValues),e._zod.parse=(e,n)=>{if(n.direction===`backward`){let r=t.out._zod.run(e,n);return r instanceof Promise?r.then(e=>ma(e,t.in,n)):ma(r,t.in,n)}let r=t.in._zod.run(e,n);return r instanceof Promise?r.then(e=>ma(e,t.out,n)):ma(r,t.out,n)}});function ma(e,t,n){return e.issues.some(e=>e.code!==`unrecognized_keys`)?(e.aborted=!0,e):t._zod.run({value:e.value,issues:e.issues},n)}var ha=M(`$ZodReadonly`,(e,t)=>{Ur.init(e,t),j(e,`propValues`,e=>e.def.innerType._zod.propValues),j(e,`values`,e=>e.def.innerType._zod.values),j(e,`optin`,e=>e.def.innerType?._zod?.optin),j(e,`optout`,e=>e.def.innerType?._zod?.optout),e._zod.parse=(e,n)=>{if(n.direction===`backward`)return t.innerType._zod.run(e,n);let r=t.innerType._zod.run(e,n);return r instanceof Promise?r.then(ga):ga(r)}});function ga(e){return e.memo||(e.value=Object.freeze(e.value)),e}var _a=M(`$ZodCustom`,(e,t)=>{Cr.init(e,t),Ur.init(e,t),e._zod.parse=(e,t)=>e,e._zod.check=n=>{let r=n.value,i=t.fn(r);if(i instanceof Promise)return i.then(t=>va(t,n,r,e));va(i,n,r,e)}});function va(e,t,n,r){if(!e){let e={code:`custom`,input:n,inst:r,path:[...r._zod.def.path??[]],continue:!r._zod.def.abort};r._zod.def.params&&(e.params=r._zod.def.params),t.issues.push(Yt(e))}}var ya=class extends Error{constructor(){super(`Cannot parse a reference cycle that closes through a transform`),this.name=`ZodCyclicError`}},ba=`~memo`,xa=[];function Sa(e){return typeof e==`object`&&!!e}function Ca(e){return e.map(e=>e.path?{...e,path:e.path.slice()}:{...e})}var wa=new WeakMap,Ta=0,Ea=1,Da=2;function Oa(e,t,n){let r=wa.get(e);if(r!==void 0)return r?Da:Ta;if(t.has(e))return Da;t.add(e);let i=Ta,a=e=>{if(i!==Da&&e?._zod){let r=Oa(e,t,n);r>i&&(i=r)}},o=(e,r)=>{let i=Ta;for(let a of Reflect.ownKeys(e)){let o=Object.getOwnPropertyDescriptor(e,a);if(r&&!o.enumerable)continue;let s=o.get?Ea:o.value?._zod?Oa(o.value,t,n):Ta;s>i&&(i=s)}return i},s=e=>{e>i&&(i=e)},c=e._zod.def;switch(c.type){case`object`:{let e=ct(c);s(e?o(e,!0):Ea),a(c.catchall);break}case`array`:a(c.element);break;case`tuple`:for(let e of c.items)a(e);a(c.rest);break;case`record`:case`map`:a(c.keyType),a(c.valueType);break;case`set`:a(c.valueType);break;case`union`:for(let e of c.options)a(e);break;case`intersection`:a(c.left),a(c.right);break;case`optional`:case`nullable`:case`default`:case`prefault`:case`catch`:case`readonly`:case`nonoptional`:case`promise`:case`success`:a(c.innerType);break;case`pipe`:a(c.in),a(c.out);break;case`function`:a(c.input),a(c.output);break;case`lazy`:{let r=c._cachedInner??(n?e._zod.innerType:void 0);s(r?Oa(r,t,!1):Ea);break}case`template_literal`:case`string`:case`number`:case`int`:case`boolean`:case`bigint`:case`symbol`:case`undefined`:case`null`:case`void`:case`never`:case`any`:case`unknown`:case`date`:case`nan`:case`enum`:case`literal`:case`file`:case`transform`:case`custom`:break;default:for(let e in c){let t=Object.getOwnPropertyDescriptor(c,e);if(!t||t.get)continue;let n=t.value;if(n&&typeof n==`object`){if(n._zod)a(n);else if(Array.isArray(n))for(let e of n)a(e)}}}return t.delete(e),ka(e,i)}function ka(e,t){return t!==Ea&&wa.set(e,t===Da),t}function Aa(e,t){let n=e.buckets.get(t);return n||(n=new WeakMap,e.buckets.set(t,n)),n}var ja,Ma=[],Na={alloc(e,t,n){let r=ja;if(!r)return n;ja=void 0;let i={value:n,issues:null};return r.set(t.value,i),Ma.push(i),n},guard(e){var t;(t=e._zod).deferred??(t.deferred=[]),e._zod.deferred.push(()=>{let t=e._zod.parse,n=(e,n)=>{if(n.direction!==`backward`&&Fa(n,e.value))throw new ya;return t(e,n)};e._zod.parse=n,e._zod.run===t&&(e._zod.run=n)})},attach(e){var t;let n,r=!1,i,a;(t=e._zod).deferred??(t.deferred=[]),e._zod.deferred.push(()=>{let t=e._zod.parse,o=(s,c)=>{if(n===void 0){let i=Oa(e,new Set,!1);if(i===Ta)return e._zod.parse=t,e._zod.run===o&&(e._zod.run=t),t(s,c);i===Da||r?n=!0:r=!0}let l=s.value;if(!Sa(l))return t(s,c);let u=c[ba];u||(u={buckets:new WeakMap,backEdges:void 0},c[ba]=u);let d;i===c?d=a:(d=Aa(u,e),i=c,a=d);let f=d.get(l);if(f)return s.value=f.value,f.issues?f.issues.length&&s.issues.push(...Ca(f.issues)):(s.memo=!0,u.backEdges??(u.backEdges=new WeakSet),u.backEdges.add(f.value)),s;ja=d;let p=Ma.length,m=t(s,c);ja=void 0;let h=Ma.length>p?Ma.pop():void 0;return m instanceof Promise?m.then(e=>(h&&(h.issues=e.issues.length?Ca(e.issues):xa),e)):(h&&(h.issues=m.issues.length?Ca(m.issues):xa),m)};e._zod.parse=o,e._zod.run===t&&(e._zod.run=o)})}};function Pa(){return Na}function Fa(e,t){let n=e[ba]?.backEdges;return n!==void 0&&Sa(t)&&n.has(t)}var Ia=()=>{let e={string:{unit:`characters`,verb:`to have`},file:{unit:`bytes`,verb:`to have`},array:{unit:`items`,verb:`to have`},set:{unit:`items`,verb:`to have`},map:{unit:`entries`,verb:`to have`}};function t(t){return e[t]??null}let n={regex:`input`,email:`email address`,url:`URL`,emoji:`emoji`,uuid:`UUID`,uuidv4:`UUIDv4`,uuidv6:`UUIDv6`,nanoid:`nanoid`,guid:`GUID`,cuid:`cuid`,cuid2:`cuid2`,ulid:`ULID`,xid:`XID`,ksuid:`KSUID`,datetime:`ISO datetime`,date:`ISO date`,time:`ISO time`,duration:`ISO duration`,ipv4:`IPv4 address`,ipv6:`IPv6 address`,mac:`MAC address`,cidrv4:`IPv4 range`,cidrv6:`IPv6 range`,base64:`base64-encoded string`,base64url:`base64url-encoded string`,json_string:`JSON string`,e164:`E.164 number`,currency_code:`currency code`,credit_card:`credit card number`,iban:`IBAN`,jwt:`JWT`,template_literal:`input`},r={nan:`NaN`};function i(e,t){return e===`number`&&typeof t==`number`&&!Number.isFinite(t)?String(t):r[e]??e}return e=>{switch(e.code){case`invalid_type`:return`Invalid input: expected ${i(e.expected)}, received ${i(Jt(e.input),e.input)}`;case`invalid_value`:return e.values.length===1?`Invalid input: expected ${Tt(e.values[0])}`:`Invalid option: expected one of ${et(e.values,`|`)}`;case`too_big`:{let n=e.exact?`exactly `:e.inclusive?`<=`:`<`,r=t(e.origin);return r?`Too big: expected ${e.origin??`value`} to have ${n}${e.maximum.toString()} ${r.unit??`elements`}`:`Too big: expected ${e.origin??`value`} to be ${n}${e.maximum.toString()}`}case`too_small`:{let n=e.exact?`exactly `:e.inclusive?`>=`:`>`,r=t(e.origin);return r?`Too small: expected ${e.origin} to have ${n}${e.minimum.toString()} ${r.unit}`:`Too small: expected ${e.origin} to be ${n}${e.minimum.toString()}`}case`invalid_format`:{let t=e;return t.format===`starts_with`?`Invalid string: must start with "${t.prefix}"`:t.format===`ends_with`?`Invalid string: must end with "${t.suffix}"`:t.format===`includes`?`Invalid string: must include "${t.includes}"`:t.format===`regex`?`Invalid string: must match pattern ${t.pattern}`:`Invalid ${n[t.format]??e.format}`}case`not_multiple_of`:return`Invalid number: must be a multiple of ${e.divisor}`;case`unrecognized_keys`:return`Unrecognized key${e.keys.length>1?`s`:``}: ${et(e.keys,`, `)}`;case`invalid_key`:return`Invalid key in ${e.origin}`;case`invalid_union`:return e.options&&Array.isArray(e.options)&&e.options.length>0?`Invalid discriminator value. Expected ${e.options.map(e=>`'${e}'`).join(` | `)}`:e.inclusive===!1?`Invalid input: more than one option matched`:`Invalid input`;case`invalid_element`:return`Invalid value in ${e.origin}`;default:return`Invalid input`}}};function La(){return{localeError:Ia()}}var Ra,za=class{constructor(){this._map=new WeakMap,this._idmap=new Map}add(e,...t){let n=t[0];return this._map.set(e,n),n&&typeof n==`object`&&`id`in n&&this._idmap.set(n.id,e),this}clear(){return this._map=new WeakMap,this._idmap=new Map,this}remove(e){let t=this._map.get(e);return t&&typeof t==`object`&&`id`in t&&this._idmap.delete(t.id),this._map.delete(e),this}get(e){let t=e._zod.parent;if(t){let n={...this.get(t)??{}};delete n.id;let r={...n,...this._map.get(e)};return Object.keys(r).length?r:void 0}return this._map.get(e)}has(e){return this._map.has(e)}};function Ba(){return new za}(Ra=globalThis).__zod_globalRegistry??(Ra.__zod_globalRegistry=Ba());var Va=globalThis.__zod_globalRegistry;function Ha(e){return e.checks&&=[...e.checks],e}function Ua(e,t){return new e(Ha({type:`string`,...k(t)}))}function Wa(e,t){return new e({type:`string`,format:`email`,check:`string_format`,abort:!1,...k(t)})}function Ga(e,t){return new e({type:`string`,format:`guid`,check:`string_format`,abort:!1,...k(t)})}function Ka(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,...k(t)})}function qa(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v4`,...k(t)})}function Ja(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v6`,...k(t)})}function Ya(e,t){return new e({type:`string`,format:`uuid`,check:`string_format`,abort:!1,version:`v7`,...k(t)})}function Xa(e,t){return new e({type:`string`,format:`url`,check:`string_format`,abort:!1,...k(t)})}function Za(e,t){return new e({type:`string`,format:`emoji`,check:`string_format`,abort:!1,...k(t)})}function Qa(e,t){return new e({type:`string`,format:`nanoid`,check:`string_format`,abort:!1,...k(t)})}function $a(e,t){return new e({type:`string`,format:`cuid`,check:`string_format`,abort:!1,...k(t)})}function eo(e,t){return new e({type:`string`,format:`cuid2`,check:`string_format`,abort:!1,...k(t)})}function to(e,t){return new e({type:`string`,format:`ulid`,check:`string_format`,abort:!1,...k(t)})}function no(e,t){return new e({type:`string`,format:`xid`,check:`string_format`,abort:!1,...k(t)})}function ro(e,t){return new e({type:`string`,format:`ksuid`,check:`string_format`,abort:!1,...k(t)})}function io(e,t){return new e({type:`string`,format:`ipv4`,check:`string_format`,abort:!1,...k(t)})}function ao(e,t){return new e({type:`string`,format:`ipv6`,check:`string_format`,abort:!1,...k(t)})}function oo(e,t){return new e({type:`string`,format:`cidrv4`,check:`string_format`,abort:!1,...k(t)})}function so(e,t){return new e({type:`string`,format:`cidrv6`,check:`string_format`,abort:!1,...k(t)})}function co(e,t){return new e({type:`string`,format:`base64`,check:`string_format`,abort:!1,...k(t)})}function lo(e,t){return new e({type:`string`,format:`base64url`,check:`string_format`,abort:!1,...k(t)})}function uo(e,t){return new e({type:`string`,format:`e164`,check:`string_format`,abort:!1,...k(t)})}function fo(e,t){return new e({type:`string`,format:`jwt`,check:`string_format`,abort:!1,...k(t)})}function po(e,t){return new e({type:`string`,format:`datetime`,check:`string_format`,offset:!1,local:!1,precision:null,...k(t)})}function mo(e,t){return new e({type:`string`,format:`date`,check:`string_format`,...k(t)})}function ho(e,t){return new e({type:`string`,format:`time`,check:`string_format`,precision:null,...k(t)})}function go(e,t){return new e({type:`string`,format:`duration`,check:`string_format`,...k(t)})}function _o(e,t){return new e(Ha({type:`number`,checks:[],...k(t)}))}function vo(e,t){return new e({type:`number`,check:`number_format`,abort:!1,format:`safeint`,...k(t)})}function yo(e,t){return new e({type:`boolean`,...k(t)})}function bo(e){return new e({type:`unknown`})}function xo(e,t){return new e({type:`never`,...k(t)})}function So(e,t){return new Er({check:`less_than`,...k(t),value:e,inclusive:!1})}function Co(e,t){return new Er({check:`less_than`,...k(t),value:e,inclusive:!0})}function wo(e,t){return new Dr({check:`greater_than`,...k(t),value:e,inclusive:!1})}function To(e,t){return new Dr({check:`greater_than`,...k(t),value:e,inclusive:!0})}function Eo(e,t){return new Or({check:`multiple_of`,...k(t),value:e})}function Do(e,t){return new Ar({check:`max_length`,...k(t),maximum:e})}function Oo(e,t){return new jr({check:`min_length`,...k(t),minimum:e})}function ko(e,t){return new Mr({check:`length_equals`,...k(t),length:e})}function Ao(e,t){return new Pr({check:`string_format`,format:`regex`,...k(t),pattern:e})}function jo(e){return new Fr({check:`string_format`,format:`lowercase`,...k(e)})}function Mo(e){return new Ir({check:`string_format`,format:`uppercase`,...k(e)})}function No(e,t){return new Lr({check:`string_format`,format:`includes`,...k(t),includes:e})}function Po(e,t){return new Rr({check:`string_format`,format:`starts_with`,...k(t),prefix:e})}function Fo(e,t){return new zr({check:`string_format`,format:`ends_with`,...k(t),suffix:e})}function Io(e){return new Br({check:`overwrite`,tx:e})}function Lo(e){return Io(t=>t.normalize(e))}function Ro(){return Io(e=>e.trim())}function zo(){return Io(e=>e.toLowerCase())}function Bo(){return Io(e=>e.toUpperCase())}function Vo(){return Io(e=>gt(e))}function Ho(e,t,n){return new e({type:`array`,element:t,...k(n)})}function Uo(e,t,n){return new e({type:`custom`,check:`custom`,fn:t,...k(n)})}function Wo(e,t){let n=Go(t=>(t.addIssue=e=>{if(typeof e==`string`)t.issues.push(Yt(e,t.value,n._zod.def));else{let r=e;r.fatal&&(r.continue=!1),r.code??=`custom`,`input`in r||(r.input=t.value),r.inst??=n,r.continue??=!n._zod.def.abort,t.issues.push(Yt(r))}},e(t.value,t)),t);return n}function Go(e,t){let n=new Cr({check:`custom`,...k(t)});return n._zod.check=e,n}function Ko(e,...t){for(let n of t)for(let t of Reflect.ownKeys(n))Object.prototype.propertyIsEnumerable.call(n,t)&&st(e,t,n[t]);return e}function qo(e){let t=e?.target??`draft-2020-12`;return t===`draft-4`&&(t=`draft-04`),t===`draft-7`&&(t=`draft-07`),{processors:e.processors??{},metadataRegistry:e?.metadata??Va,target:t,unrepresentable:e?.unrepresentable??`throw`,override:e?.override??(()=>{}),io:e?.io??`output`,counter:0,seen:new Map,sharedDefsExtractedFor:void 0,sharedEmitDoneFor:void 0,cycles:e?.cycles??`ref`,reused:e?.reused??`inline`,intersections:[],deferred:[],external:e?.external??void 0}}function I(e,t,n,r,i){let a=typeof t.unrepresentable==`function`?t.unrepresentable({zodSchema:e,path:r.path,message:i}):t.unrepresentable;if(a===`any`)return!1;if(a===void 0||a===`throw`)throw Error(i);return Object.assign(n,a),!0}function L(e,t,n={path:[],schemaPath:[]}){var r;let i=e._zod.def,a=t.seen.get(e);if(a)return a.count++,n.schemaPath.includes(e)&&(a.cycle=n.path),a.schema;let o={schema:{},count:1,cycle:void 0,path:n.path};t.seen.set(e,o),t.sharedDefsExtractedFor=void 0,t.sharedEmitDoneFor=void 0;let s=e._zod.toJSONSchema?.();if(s)o.schema=s;else{let r={...n,schemaPath:[...n.schemaPath,e],path:n.path};if(e._zod.processJSONSchema)e._zod.processJSONSchema(t,o.schema,r);else{let n=o.schema,a=t.processors[i.type];if(!a)throw Error(`[toJSONSchema]: Non-representable type encountered: ${i.type}`);a(e,t,n,r)}let a=e._zod.parent;a&&(o.ref||=a,L(a,t,r),t.seen.get(a).isParent=!0)}let c=t.metadataRegistry.get(e);return c&&Ko(o.schema,c),t.io===`input`&&rs(e)&&(delete o.schema.examples,delete o.schema.default),t.io===`input`&&`_prefault`in o.schema&&((r=o.schema).default??(r.default=o.schema._prefault)),delete o.schema._prefault,t.seen.get(e).schema}function Jo(e){return e.replace(/~/g,`~0`).replace(/\//g,`~1`)}function Yo(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);if(e.external&&e.sharedDefsExtractedFor===e.external)return;let r=new Map;for(let t of e.seen.entries()){let n=e.metadataRegistry.get(t[0])?.id;if(n){let e=r.get(n);if(e&&e!==t[0])throw Error(`Duplicate schema id "${n}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);r.set(n,t[0])}}let i=t=>{let r=e.target===`draft-2020-12`?`$defs`:`definitions`;if(e.external){let n=e.external.registry.get(t[0])?.id,i=e.external.uri??(e=>e);if(n)return{ref:i(n)};let a=t[1].defId??t[1].schema.id??`schema${e.counter++}`;return t[1].defId=a,{defId:a,ref:`${i(`__shared`)}#/${r}/${Jo(a)}`}}let i=`#/${r}/`;if(t[1]===n&&!t[1].schema.id)return{ref:`#`};let a=t[1].schema.id??`__schema${e.counter++}`;return{defId:a,ref:i+Jo(a)}},a=e=>{if(e[1].schema.$ref)return;let t=e[1],{ref:n,defId:r}=i(e);t.def={...t.schema},r&&(t.defId=r);let a=t.schema;for(let e in a)delete a[e];a.$ref=n};if(e.cycles===`throw`)for(let t of e.seen.entries()){let e=t[1];if(e.cycle)throw Error(`Cycle detected: #/${e.cycle?.join(`/`)}/<root>
 
-Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`)}for(let n of e.seen.entries()){let r=n[1];if(t===n[0])a(n);else{if(e.external){let r=e.external.registry.get(n[0])?.id;if(t!==n[0]&&r){a(n);continue}}(e.metadataRegistry.get(n[0])?.id||r.cycle||r.count>1&&e.reused===`ref`)&&a(n)}}e.external&&(e.sharedDefsExtractedFor=e.external)}function Xo(e){let t=e.anyOf;if(!Array.isArray(t)||t.length===0||e.type!==void 0)return;let n=[];for(let e of t){if(!e||typeof e!=`object`)return;Xo(e);let t=Object.keys(e);if(t.length!==1||t[0]!==`type`)return;let r=e.type;for(let e of Array.isArray(r)?r:[r]){if(typeof e!=`string`)return;n.includes(e)||n.push(e)}}delete e.anyOf,e.type=n.length===1?n[0]:n}var Zo=new Set([`type`,`properties`,`required`,`additionalProperties`]),Qo=[`oneOf`,`anyOf`];function $o(e){let t=e.additionalProperties;return t===void 0||t===!1||typeof t!=`object`||!t?null:Object.keys(t).length?t:null}function es(e){let t=[];for(let n of e){if(typeof n!=`object`||n.type!==`object`)return null;for(let e in n)if(!Zo.has(e))return null;t.push(n)}let n={},r=new Set;for(let e of t){for(let r in e.properties){if(Object.prototype.hasOwnProperty.call(n,r))continue;let e=[];for(let n of t){let t=n.properties?.[r]??$o(n);t!=null&&(e.some(e=>JSON.stringify(e)===JSON.stringify(t))||e.push(t))}st(n,r,e.length===1?e[0]:es(e)??{allOf:e})}for(let t of e.required??[])r.add(t)}let i={type:`object`,properties:n};if(r.size&&(i.required=[...r]),t.every(e=>e.additionalProperties===!1))i.additionalProperties=!1;else{let e=[];for(let n of t){let t=$o(n);t&&!e.some(e=>JSON.stringify(e)===JSON.stringify(t))&&e.push(t)}e.length===1?i.additionalProperties=e[0]:e.length>1&&(i.additionalProperties={allOf:e})}return i}function ts(e){let t=e.allOf;if(!Array.isArray(t)||t.length<2)return;for(let t of Zo)if(t in e)return;let n=t.filter(e=>Qo.some(t=>Array.isArray(e[t]))),r=null;if(!n.length)r=es(t);else{let e=n[0],i=Qo.find(t=>Array.isArray(e[t]));if(Object.keys(e).length!==1)return;let a=t.filter(t=>t!==e),o=e[i].map(e=>es([...a,e]));if(o.some(e=>!e))return;r={[i]:o}}r&&(delete e.allOf,Ko(e,r))}function ns(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);let r=t=>{let n=e.seen.get(t);if(n.ref===null)return;let i=n.def??n.schema,a={...i},o=n.ref;if(n.ref=null,o){r(o);let n=e.seen.get(o),s=n.schema;if(s.$ref&&(e.target===`draft-07`||e.target===`draft-04`||e.target===`openapi-3.0`)?(i.allOf=i.allOf??[],i.allOf.push(s)):Ko(i,s),Ko(i,a),t._zod.parent===o)for(let e in i)e!==`$ref`&&e!==`allOf`&&(e in a||delete i[e]);if(s.$ref&&n.def)for(let e in i)e!==`$ref`&&e!==`allOf`&&e in n.def&&JSON.stringify(i[e])===JSON.stringify(n.def[e])&&delete i[e]}let s=t._zod.parent;if(s&&s!==o){r(s);let t=e.seen.get(s);if(t?.schema.$ref&&(i.$ref=t.schema.$ref,t.def))for(let e in i)e!==`$ref`&&e!==`allOf`&&e in t.def&&JSON.stringify(i[e])===JSON.stringify(t.def[e])&&delete i[e]}e.override({zodSchema:t,jsonSchema:i,path:n.path??[]})};if(!e.external||e.sharedEmitDoneFor!==e.external){for(let t of[...e.seen.entries()].reverse())r(t[0]);if(e.target!==`openapi-3.0`)for(let t of e.seen.entries())Xo(t[1].def??t[1].schema);for(let t of e.deferred)t();if(e.intersections.length){let t=new Map;for(let n of e.seen.values())for(let e of[n.schema,n.def]){let n=e?.allOf;if(!Array.isArray(n))continue;let r=t.get(n);r?r.push(e):t.set(n,[e])}for(let n of e.intersections)for(let e of t.get(n)??[])ts(e)}}let i={};if(e.target===`draft-2020-12`?i.$schema=`https://json-schema.org/draft/2020-12/schema`:e.target===`draft-07`?i.$schema=`http://json-schema.org/draft-07/schema#`:e.target===`draft-04`?i.$schema=`http://json-schema.org/draft-04/schema#`:e.target,e.external?.uri){let n=e.external.registry.get(t)?.id;if(!n)throw Error("Schema is missing an `id` property");i.$id=e.external.uri(n)}Ko(i,n.defId?n.schema:n.def??n.schema);let a=e.metadataRegistry.get(t)?.id;a!==void 0&&i.id===a&&delete i.id;let o=e.external?.defs??{};if(!e.external||e.sharedEmitDoneFor!==e.external)for(let t of e.seen.entries()){let e=t[1];e.def&&e.defId&&(e.def.id===e.defId&&delete e.def.id,st(o,e.defId,e.def))}e.external&&(e.sharedEmitDoneFor=e.external),e.external||Object.keys(o).length>0&&(e.target===`draft-2020-12`?i.$defs=o:i.definitions=o);try{let n=JSON.parse(JSON.stringify(i));return Object.defineProperty(n,"~standard",{value:{...t[`~standard`],jsonSchema:{input:as(t,`input`,e.processors),output:as(t,`output`,e.processors)}},enumerable:!1,writable:!1}),n}catch{throw Error(`Error converting schema to JSON.`)}}function rs(e,t){let n=t??{seen:new Set};if(n.seen.has(e))return!1;n.seen.add(e);let r=e._zod.def;if(r.type===`transform`)return!0;if(r.type===`array`)return rs(r.element,n);if(r.type===`set`)return rs(r.valueType,n);if(r.type===`lazy`)return rs(r.getter(),n);if(r.type===`promise`||r.type===`optional`||r.type===`nonoptional`||r.type===`nullable`||r.type===`readonly`||r.type==="default"||r.type===`prefault`||r.type===`catch`)return rs(r.innerType,n);if(r.type===`intersection`)return rs(r.left,n)||rs(r.right,n);if(r.type===`record`||r.type===`map`)return rs(r.keyType,n)||rs(r.valueType,n);if(r.type===`pipe`)return e._zod.traits.has(`$ZodCodec`)?!0:rs(r.in,n)||rs(r.out,n);if(r.type===`object`){for(let e in r.shape)if(rs(r.shape[e],n))return!0;return!1}if(r.type===`union`){for(let e of r.options)if(rs(e,n))return!0;return!1}if(r.type===`tuple`){for(let e of r.items)if(rs(e,n))return!0;return!!(r.rest&&rs(r.rest,n))}return!1}var is=(e,t={})=>n=>{let r=qo({...n,processors:t});return L(e,r),Yo(r,e),ns(r,e)},as=(e,t,n={})=>r=>{let{libraryOptions:i,target:a}=r??{},o=qo({...i??{},target:a,io:t,processors:n});return L(e,o),Yo(o,e),ns(o,e)},os=(e,t,n)=>{(e[t]===void 0||n>e[t])&&(e[t]=n)},ss=(e,t,n)=>{(e[t]===void 0||n<e[t])&&(e[t]=n)},cs=(e,t)=>{os(e,`minimum`,t),ss(e,`maximum`,t)},ls=(e,t)=>{e.multipleOf??=[],e.multipleOf.includes(t)||e.multipleOf.push(t)},us=(e,t)=>{e.patterns??=new Set,e.patterns.add(t)},ds=(e,t)=>{e.mime=e.mime?e.mime.filter(e=>t.includes(e)):[...t]},fs=(e,t)=>{e.format=t,t.includes(`int`)&&(e.isInt=!0)},ps=(e,t)=>os(e,`minimum`,t.minimum),ms=(e,t)=>ss(e,`maximum`,t.maximum),hs=e=>(t,n)=>{fs(t,n.format);let[r,i]=e[n.format];os(t,`minimum`,r),ss(t,`maximum`,i)},gs={greater_than:(e,t)=>os(e,t.inclusive?`minimum`:`exclusiveMinimum`,t.value),less_than:(e,t)=>ss(e,t.inclusive?`maximum`:`exclusiveMaximum`,t.value),multiple_of:(e,t)=>ls(e,t.value),number_format:hs(Dt),bigint_format:hs(Ot),min_length:ps,max_length:ms,length_equals:(e,t)=>cs(e,t.length),min_size:ps,max_size:ms,size_equals:(e,t)=>cs(e,t.size),string_format:(e,t)=>{fs(e,t.format),t.pattern&&us(e,t.pattern),(t.format===`base64`||t.format===`base64url`)&&(e.contentEncoding=t.format),(t.local||t.precision===-1)&&(e.laxFormat=!0)},mime_type:(e,t)=>ds(e,t.mime)};function _s(e){let t={},n=e._zod.def,r=e._zod.traits.has(`$ZodCheck`)?[e,...n.checks??[]]:n.checks??[];for(let e of r)gs[e._zod.def.check]?.(t,e._zod.def);let i=e._zod.bag;i.minimum!==void 0&&os(t,`minimum`,i.minimum),i.exclusiveMinimum!==void 0&&os(t,`exclusiveMinimum`,i.exclusiveMinimum),i.maximum!==void 0&&ss(t,`maximum`,i.maximum),i.exclusiveMaximum!==void 0&&ss(t,`exclusiveMaximum`,i.exclusiveMaximum),i.multipleOf!==void 0&&ls(t,i.multipleOf),i.format!==void 0&&(t.format??=i.format,i.format.includes(`int`)&&(t.isInt=!0)),i.mime&&ds(t,i.mime);for(let e of i.patterns??[])us(t,e);return t}var vs={guid:`uuid`,url:`uri`,datetime:`date-time`,json_string:`json-string`,regex:``},ys=new Map([[wi,sr],[Ei,cr]]),bs=e=>ys.get(e)??e,xs=(e,t,n,r)=>{let i=n;i.type=`string`;let{minimum:a,maximum:o,format:s,patterns:c,contentEncoding:l,laxFormat:u}=_s(e);if(typeof a==`number`&&(i.minLength=a),typeof o==`number`&&(i.maxLength=o),s&&(i.format=vs[s]??s,i.format===``&&delete i.format,(s===`time`||u)&&delete i.format),l&&(i.contentEncoding=l),c&&c.size>0){let e=[...c].map(bs);e.length===1?i.pattern=e[0].source:e.length>1&&(i.allOf=[...e.map(e=>({...t.target===`draft-07`||t.target===`draft-04`||t.target===`openapi-3.0`?{type:`string`}:{},pattern:e.source}))])}},Ss=(e,t,n,r)=>{let i=n,{minimum:a,maximum:o,multipleOf:s,exclusiveMaximum:c,exclusiveMinimum:l,isInt:u}=_s(e);i.type=u?`integer`:`number`;let d=typeof l==`number`&&l>=(a??-1/0),f=typeof c==`number`&&c<=(o??1/0),p=t.target===`draft-04`||t.target===`openapi-3.0`;if(d?p?(i.minimum=l,i.exclusiveMinimum=!0):i.exclusiveMinimum=l:typeof a==`number`&&(i.minimum=a),f?p?(i.maximum=c,i.exclusiveMaximum=!0):i.exclusiveMaximum=c:typeof o==`number`&&(i.maximum=o),s){let n=new Set;for(let a of s)Number.isFinite(a)&&a!==0?n.add(Math.abs(a)):I(e,t,i,r,`A multipleOf divisor of ${a} cannot be represented in JSON Schema`);let[a,...o]=n;a!==void 0&&(i.multipleOf=a),o.length&&(i.allOf=[...i.allOf??[],...o.map(e=>({multipleOf:e}))])}},Cs=(e,t,n,r)=>{n.type=`boolean`},ws=(e,t,n,r)=>{n.not={}},Ts=(e,t,n,r)=>{let i=$e(e._zod.def.entries);i.length===0?n.not={}:(i.every(e=>typeof e==`number`)&&(n.type=`number`),i.every(e=>typeof e==`string`)&&(n.type=`string`),n.enum=i)},Es=(e,t,n,r)=>{let i=e._zod.def;if(i.values.length===0){n.not={};return}let a=[];for(let o of i.values)if(o===void 0){if(I(e,t,n,r,"Literal `undefined` cannot be represented in JSON Schema"))return}else if(typeof o==`bigint`){if(I(e,t,n,r,`BigInt literals cannot be represented in JSON Schema`))return;a.push(Number(o))}else a.push(o);if(a.length!==0){if(a.length===1){let e=a[0];n.type=e===null?`null`:typeof e,t.target===`draft-04`||t.target===`openapi-3.0`?n.enum=[e]:n.const=e}else a.every(e=>typeof e==`number`)&&(n.type=`number`),a.every(e=>typeof e==`string`)&&(n.type=`string`),a.every(e=>typeof e==`boolean`)&&(n.type=`boolean`),a.every(e=>e===null)&&(n.type=`null`),n.enum=a}},Ds=(e,t,n,r)=>{I(e,t,n,r,`Custom types cannot be represented in JSON Schema`)},Os=(e,t,n,r)=>{I(e,t,n,r,`Transforms cannot be represented in JSON Schema`)},ks=(e,t,n,r)=>{let i=n,a=e._zod.def,{minimum:o,maximum:s}=_s(e);typeof o==`number`&&(i.minItems=o),typeof s==`number`&&(i.maxItems=s),i.type=`array`,i.items=L(a.element,t,{...r,path:[...r.path,`items`]})};function As(e){let t=e._zod.def;return t.type===`pipe`&&t.in._zod.traits.has(`$ZodTransform`)?As(t.out):t.type===`catch`?As(t.innerType):e._zod.optin}var js=(e,t,n,r)=>{let i=n,a=e._zod.def,o=a.shape;if(Object.getOwnPropertySymbols(o).length&&I(e,t,i,r,`Symbol keys cannot be represented in JSON Schema`))return;i.type=`object`,i.properties={};for(let e in o)st(i.properties,e,L(o[e],t,{...r,path:[...r.path,`properties`,e]}));let s=[];for(let e of Object.keys(o)){let n=a.shape[e];(t.io===`input`?As(n)===void 0:n._zod.optout===void 0)&&s.push(e)}s.length>0&&(i.required=s),a.catchall?._zod.def.type===`never`?i.additionalProperties=!1:a.catchall?a.catchall&&(i.additionalProperties=L(a.catchall,t,{...r,path:[...r.path,`additionalProperties`]})):t.io===`output`&&(i.additionalProperties=!1)},Ms=(e,t,n,r)=>{let i=e._zod.def,a=i.inclusive===!1,o=i.options.map((e,n)=>L(e,t,{...r,path:[...r.path,a?`oneOf`:`anyOf`,n]}));a?n.oneOf=o:n.anyOf=o},Ns=(e,t,n,r)=>{let i=e._zod.def,a=L(i.left,t,{...r,path:[...r.path,`allOf`,0]}),o=L(i.right,t,{...r,path:[...r.path,`allOf`,1]}),s=e=>`allOf`in e&&Object.keys(e).length===1,c=[...s(a)?a.allOf:[a],...s(o)?o.allOf:[o]];n.allOf=c,t.intersections.push(c)};function Ps(e,t,n){if(t.$ref){if(n.has(t))return t;n.add(t);let r=e.get(t)?.def;if(!r)return t;let i=Ps(e,r,n);return i===r?t:i}for(let r of[`anyOf`,`oneOf`]){let i=t[r];if(!Array.isArray(i))continue;let a=i.map(t=>Ps(e,t,n));a.some((e,t)=>e!==i[t])&&(t={...t,[r]:a})}let r=Array.isArray(t.type)?t.type:[t.type],i=!r.includes(`string`)&&r.some(e=>e===`number`||e===`integer`),a=t.enum??(t.const===void 0?void 0:[t.const]);if(!i&&!a?.some(e=>typeof e==`number`))return t;let{minimum:o,maximum:s,exclusiveMinimum:c,exclusiveMaximum:l,multipleOf:u,format:d,id:f,...p}=t;return p.enum?p.enum=p.enum.map(e=>typeof e==`number`?String(e):e):typeof p.const==`number`&&(p.const=String(p.const)),i&&(p.type=`string`,a||(p.pattern=(r.includes(`number`)?yr:vr).source)),p}var Fs=new WeakMap;function Is(e){let t=new Map;for(let n of e.seen.values())n.def&&!t.has(n.schema)&&t.set(n.schema,n);let n=new Map;for(let r of Fs.get(e)??[]){let i=e.seen.get(r),a=(i?.def??i?.schema)?.propertyNames;if(!a||a===!0||n.has(a))continue;let o=Ps(t,a,new Set);o!==a&&n.set(a,o)}if(n.size)for(let t of e.seen.values())for(let e of[t.schema,t.def]){let t=e&&n.get(e.propertyNames);t&&(e.propertyNames=t)}}var Ls=(e,t,n,r)=>{let i=n,a=e._zod.def;i.type=`object`;let o=a.keyType,s=_s(o).patterns;if(a.mode===`loose`&&s&&s.size>0){let e=L(a.valueType,t,{...r,path:[...r.path,`patternProperties`,`*`]});i.patternProperties={};for(let t of s)st(i.patternProperties,bs(t).source,e)}else{if(t.target===`draft-07`||t.target===`draft-2020-12`){i.propertyNames=L(a.keyType,t,{...r,path:[...r.path,`propertyNames`]});let n=Fs.get(t);n||(n=[],Fs.set(t,n),t.deferred.push(()=>Is(t))),n.push(e)}i.additionalProperties=L(a.valueType,t,{...r,path:[...r.path,`additionalProperties`]})}let c=o._zod.values,l=t.io===`input`&&As(a.valueType)!==void 0;if(c&&!a.partial&&!l){let e=[...c].filter(e=>typeof e==`string`||typeof e==`number`);e.length>0&&(i.required=e.map(String))}},Rs=(e,t,n,r)=>{let i=e._zod.def,a=L(i.innerType,t,r),o=t.seen.get(e);t.target===`openapi-3.0`?(o.ref=i.innerType,n.nullable=!0):n.anyOf=[a,{type:`null`}]},zs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},Bs=Symbol();function Vs(e,t,n,r,i){let a=!1,o=JSON.stringify(e,(e,t)=>typeof t==`bigint`?(a=!0,null):t);return a?(I(t,n,r,i,`BigInt defaults cannot be represented in JSON Schema`),Bs):JSON.parse(o)}var Hs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o=Vs(i.defaultValue,e,t,n,r);o!==Bs&&(n.default=o)},Us=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);if(a.ref=i.innerType,t.io!==`input`)return;let o=Vs(i.defaultValue,e,t,n,r);o!==Bs&&(n._prefault=o)},Ws=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o;try{o=i.catchValue(void 0)}catch{I(e,t,n,r,`Dynamic catch values are not supported in JSON Schema`);return}n.default=o},Gs=(e,t,n,r)=>{let i=e._zod.def,a=i.in._zod.traits.has(`$ZodTransform`),o=t.io===`input`?a?i.out:i.in:i.out;L(o,t,r);let s=t.seen.get(e);s.ref=o},Ks=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType,n.readOnly=!0},qs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},Js=new WeakSet([Object.prototype,Error.prototype]);function Ys(e,t,n){Object.defineProperty(e,t,{configurable:!0,enumerable:!1,get(){let e=n(this);return Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0}),e},set(e){Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0})}})}var Xs=M(`ZodError`,(e,t)=>{xn.init(e,t),e.name=`ZodError`;let n=Object.getPrototypeOf(e);Js.has(n)||(Js.add(n),Ys(n,`format`,e=>t=>wn(e,t)),Ys(n,`flatten`,e=>t=>Cn(e,t)),Ys(n,`addIssue`,e=>t=>{e.issues.push(t),e.message=JSON.stringify(e.issues,tt,2)}),Ys(n,`addIssues`,e=>t=>{e.issues.push(...t),e.message=JSON.stringify(e.issues,tt,2)}),Object.defineProperty(n,"isEmpty",{configurable:!0,enumerable:!1,get(){return this.issues.length===0}}))},void 0,{Parent:Error}),Zs=En(Xs),Qs=Dn(Xs),$s=On(Xs),ec=An(Xs),tc=In(Xs),nc=Ln(Xs),rc=Rn(Xs),ic=zn(Xs),ac=Bn(Xs),oc=Vn(Xs),sc=Hn(Xs),cc=Un(Xs);function lc(){mn.localeError||hn(La())}function uc(){mn.memoizer||hn({memoizer:Pa()})}var R=M(`ZodType`,(e,t)=>(lc(),Ur.init(e,t),e.def=t,e.type=t.type,e),{check(...e){let t=this.def;return this.clone(mt(t,{checks:[...t.checks??[],...e.map(e=>typeof e==`function`?{_zod:{check:e,def:{check:`custom`},onattach:[]}}:e)]}),{parent:!0})},with(...e){return this.check(...e)},clone(e,t){return wt(this,e,t)},brand(){return this},register(e,t){return e.add(this,t),this},refine(e,t){return this.check(Al(e,t))},superRefine(e,t){return this.check(jl(e,t))},overwrite(e){return this.check(Io(e))},optional(){return pl(this)},exactOptional(){return hl(this)},nullable(){return _l(this)},nullish(){return pl(_l(this))},nonoptional(e){return Sl(this,e)},array(){return Jc(this)},or(e){return Qc([this,e])},and(e){return nl(this,e)},transform(e){return El(this,dl(e))},default(e){return yl(this,e)},prefault(e){return xl(this,e)},catch(e){return wl(this,e)},pipe(e){return El(this,e)},readonly(){return Ol(this)},describe(e){let t=this.clone();return Va.add(t,{description:e}),t},meta(...e){if(e.length===0)return Va.get(this);let t=this.clone();return Va.add(t,e[0]),t},isOptional(){return this.safeParse(void 0).success},isNullable(){return this.safeParse(null).success},apply(e,...t){return t.length===0?e(this):e(this,...t)},get"~standard"(){return Qt(this,`~standard`,{...Kr(this),jsonSchema:{input:as(this,`input`),output:as(this,`output`)}})},set"~standard"(e){Zt(this,`~standard`,e)},parse:function e(t,n){return Zs(this,t,n,{callee:e})},parseAsync:async function e(t,n){return await Qs(this,t,n,{callee:e})},safeParse(e,t){return $s(this,e,t)},async safeParseAsync(e,t){return ec(this,e,t)},get spa(){return this?.safeParseAsync},set spa(e){Zt(this,`spa`,e)},validate(e,t){return Nn(this,e,t)},validateAsync(e,t){return Fn(this,e,t)},encode:function e(t,n){return tc(this,t,n,{callee:e})},decode:function e(t,n){return nc(this,t,n,{callee:e})},encodeAsync:async function e(t,n){return await rc(this,t,n,{callee:e})},decodeAsync:async function e(t,n){return await ic(this,t,n,{callee:e})},safeEncode(e,t){return ac(this,e,t)},safeDecode(e,t){return oc(this,e,t)},async safeEncodeAsync(e,t){return sc(this,e,t)},async safeDecodeAsync(e,t){return cc(this,e,t)},toJSONSchema(e){return is(this,{})(e)},get description(){return Va.get(this)?.description},get _def(){return this._zod.def}}),dc=M(`_ZodString`,(e,t)=>{qr.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>xs(e,t,n,r)},$t({format:e=>_s(e).format??null,minLength:e=>_s(e).minimum??null,maxLength:e=>_s(e).maximum??null},{regex(...e){return this.check(Ao(...e))},includes(...e){return this.check(No(...e))},startsWith(...e){return this.check(Po(...e))},endsWith(...e){return this.check(Fo(...e))},min(...e){return this.check(Oo(...e))},max(...e){return this.check(Do(...e))},length(...e){return this.check(ko(...e))},nonempty(...e){return this.check(Oo(1,...e))},lowercase(e){return this.check(jo(e))},uppercase(e){return this.check(Mo(e))},trim(){return this.check(Ro())},normalize(...e){return this.check(Lo(...e))},toLowerCase(){return this.check(zo())},toUpperCase(){return this.check(Bo())},slugify(){return this.check(Vo())}})),fc=M(`ZodString`,(e,t)=>{qr.init(e,t),dc.init(e,t)},{email(e){return this.check(Wa(vc,e))},url(e){return this.check(Xa(xc,e))},jwt(e){return this.check(fo(Ic,e))},emoji(e){return this.check(Za(Sc,e))},guid(e){return this.check(Ga(yc,e))},uuid(e){return this.check(Ka(bc,e))},uuidv4(e){return this.check(qa(bc,e))},uuidv6(e){return this.check(Ja(bc,e))},uuidv7(e){return this.check(Ya(bc,e))},nanoid(e){return this.check(Qa(Cc,e))},cuid(e){return this.check($a(wc,e))},cuid2(e){return this.check(eo(Tc,e))},ulid(e){return this.check(to(Ec,e))},base64(e){return this.check(co(Nc,e))},base64url(e){return this.check(lo(Pc,e))},xid(e){return this.check(no(Dc,e))},ksuid(e){return this.check(ro(Oc,e))},ipv4(e){return this.check(io(kc,e))},ipv6(e){return this.check(ao(Ac,e))},cidrv4(e){return this.check(oo(jc,e))},cidrv6(e){return this.check(so(Mc,e))},e164(e){return this.check(uo(Fc,e))},datetime(e){return this.check(po(mc,e))},date(e){return this.check(mo(hc,e))},time(e){return this.check(ho(gc,e))},duration(e){return this.check(go(_c,e))}});function pc(e){return Ua(fc,e)}var z=M(`ZodStringFormat`,(e,t)=>{N.init(e,t),dc.init(e,t)}),mc=M(`ZodISODateTime`,(e,t)=>{fi.init(e,t),z.init(e,t)}),hc=M(`ZodISODate`,(e,t)=>{pi.init(e,t),z.init(e,t)}),gc=M(`ZodISOTime`,(e,t)=>{mi.init(e,t),z.init(e,t)}),_c=M(`ZodISODuration`,(e,t)=>{hi.init(e,t),z.init(e,t)}),vc=M(`ZodEmail`,(e,t)=>{Xr.init(e,t),z.init(e,t)}),yc=M(`ZodGUID`,(e,t)=>{Jr.init(e,t),z.init(e,t)}),bc=M(`ZodUUID`,(e,t)=>{Yr.init(e,t),z.init(e,t)}),xc=M(`ZodURL`,(e,t)=>{ii.init(e,t),z.init(e,t)}),Sc=M(`ZodEmoji`,(e,t)=>{ai.init(e,t),z.init(e,t)}),Cc=M(`ZodNanoID`,(e,t)=>{oi.init(e,t),z.init(e,t)}),wc=M(`ZodCUID`,(e,t)=>{si.init(e,t),z.init(e,t)}),Tc=M(`ZodCUID2`,(e,t)=>{ci.init(e,t),z.init(e,t)}),Ec=M(`ZodULID`,(e,t)=>{li.init(e,t),z.init(e,t)}),Dc=M(`ZodXID`,(e,t)=>{ui.init(e,t),z.init(e,t)}),Oc=M(`ZodKSUID`,(e,t)=>{di.init(e,t),z.init(e,t)}),kc=M(`ZodIPv4`,(e,t)=>{gi.init(e,t),z.init(e,t)}),Ac=M(`ZodIPv6`,(e,t)=>{yi.init(e,t),z.init(e,t)}),jc=M(`ZodCIDRv4`,(e,t)=>{bi.init(e,t),z.init(e,t)}),Mc=M(`ZodCIDRv6`,(e,t)=>{Si.init(e,t),z.init(e,t)}),Nc=M(`ZodBase64`,(e,t)=>{Ti.init(e,t),z.init(e,t)}),Pc=M(`ZodBase64URL`,(e,t)=>{Oi.init(e,t),z.init(e,t)}),Fc=M(`ZodE164`,(e,t)=>{ki.init(e,t),z.init(e,t)}),Ic=M(`ZodJWT`,(e,t)=>{ji.init(e,t),z.init(e,t)}),Lc=M(`ZodNumber`,(e,t)=>{Mi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ss(e,t,n,r),e.isFinite=!0},$t({minValue:e=>{let{minimum:t,exclusiveMinimum:n}=_s(e);return Math.max(t??-1/0,n??-1/0)},maxValue:e=>{let{maximum:t,exclusiveMaximum:n}=_s(e);return Math.min(t??1/0,n??1/0)},isInt:e=>{let{isInt:t,multipleOf:n}=_s(e);return!!t||!!n?.some(Number.isSafeInteger)},format:e=>_s(e).format??null},{gt(e,t){return this.check(wo(e,t))},gte(e,t){return this.check(To(e,t))},min(e,t){return this.check(To(e,t))},lt(e,t){return this.check(So(e,t))},lte(e,t){return this.check(Co(e,t))},max(e,t){return this.check(Co(e,t))},int(e){return this.check(Bc(e))},safe(e){return this.check(Bc(e))},positive(e){return this.check(wo(0,e))},nonnegative(e){return this.check(To(0,e))},negative(e){return this.check(So(0,e))},nonpositive(e){return this.check(Co(0,e))},multipleOf(e,t){return this.check(Eo(e,t))},step(e,t){return this.check(Eo(e,t))},finite(){return this}}));function Rc(e){return _o(Lc,e)}var zc=M(`ZodNumberFormat`,(e,t)=>{Ni.init(e,t),Lc.init(e,t)});function Bc(e){return vo(zc,e)}var Vc=M(`ZodBoolean`,(e,t)=>{Pi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Cs(e,t,n,r)});function Hc(e){return yo(Vc,e)}var Uc=M(`ZodUnknown`,(e,t)=>{Fi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(e,t,n)=>void 0});function Wc(){return bo(Uc)}var Gc=M(`ZodNever`,(e,t)=>{Ii.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>ws(e,t,n,r)});function Kc(e){return xo(Gc,e)}var qc=M(`ZodArray`,(e,t)=>{uc(),Bi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>ks(e,t,n,r),e.element=t.element},{min(e,t){return this.check(Oo(e,t))},nonempty(e){return this.check(Oo(1,e))},max(e,t){return this.check(Do(e,t))},length(e,t){return this.check(ko(e,t))},unwrap(){return this.element}});function Jc(e,t){return Ho(qc,e,t)}var Yc=M(`ZodObject`,(e,t)=>{uc(),Ki.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>js(e,t,n,r),an(e,`shape`,e=>e._zod.def.shape,!1)},{keyof(){return sl(Object.keys(this._zod.def.shape))},catchall(e){return this.clone(mt(this._zod.def,{catchall:e}))},passthrough(){return this.clone(mt(this._zod.def,{catchall:Wc()}))},loose(){return this.clone(mt(this._zod.def,{catchall:Wc()}))},strict(){return this.clone(mt(this._zod.def,{catchall:Kc()}))},strip(){return this.clone(mt(this._zod.def,{catchall:void 0}))},extend(e){return Mt(this,e)},safeExtend(e){return Pt(this,e)},merge(e){return Ft(this,e)},pick(e){return kt(this,e)},omit(e){return jt(this,e)},partial(...e){return It(fl,this,e[0])},exactPartial(...e){return It(ml,this,e[0],`exactPartial`)},required(...e){return Lt(B,this,e[0])}});function Xc(e,t){return new Yc({type:`object`,shape:e??{},...k(t)})}var Zc=M(`ZodUnion`,(e,t)=>{Ji.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ms(e,t,n,r),e.options=t.options});function Qc(e,t){return new Zc({type:`union`,options:e,...k(t)})}var $c=M(`ZodDiscriminatedUnion`,(e,t)=>{Zc.init(e,t),Xi.init(e,t)});function el(e,t,n){return new $c({type:`union`,options:t,discriminator:e,...k(n)})}var tl=M(`ZodIntersection`,(e,t)=>{Zi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ns(e,t,n,r)});function nl(e,t){return new tl({type:`intersection`,left:e,right:t})}var rl=M(`ZodRecord`,(e,t)=>{uc(),ea.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ls(e,t,n,r),e.keyType=t.keyType,e.valueType=t.valueType});function il(e,t,n){return!t||!t._zod?new rl({type:`record`,keyType:pc(),valueType:e,...k(t)}):new rl({type:`record`,keyType:e,valueType:t,...k(n)})}function al(e,t,n){return new rl({type:`record`,keyType:e,valueType:t,...k(n),partial:!0})}var ol=M(`ZodEnum`,(e,t)=>{ta.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ts(e,t,n,r),e.enum=t.entries,e.options=[...e._zod.values];let n=new Set(Object.keys(t.entries));e.extract=(e,r)=>{let i={};for(let r of e)if(n.has(r))i[r]=t.entries[r];else throw Error(`Key ${r} not found in enum`);return new ol({...t,checks:[],...k(r),entries:i})},e.exclude=(e,r)=>{let i={...t.entries};for(let t of e)if(n.has(t))delete i[t];else throw Error(`Key ${t} not found in enum`);return new ol({...t,checks:[],...k(r),entries:i})}});function sl(e,t){return new ol({type:`enum`,entries:Array.isArray(e)?Object.fromEntries(e.map(e=>[e,e])):e,...k(t)})}var cl=M(`ZodLiteral`,(e,t)=>{na.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Es(e,t,n,r),e.values=new Set(t.values),Object.defineProperty(e,"value",{get(){if(t.values.length>1)throw Error("This schema contains multiple valid literal values. Use `.values` instead.");return t.values[0]}})});function ll(e,t){return new cl({type:`literal`,values:Array.isArray(e)?e:[e],...k(t)})}var ul=M(`ZodTransform`,(e,t)=>{uc(),ra.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Os(e,t,n,r),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new pn(e.constructor.name);n.addIssue=r=>{if(typeof r==`string`)n.issues.push(Yt(r,n.value,t));else{let t=r;t.fatal&&(t.continue=!1),t.code??=`custom`,`input`in t||(t.input=n.value),t.inst??=e,n.issues.push(Yt(t))}};let i=t.transform(n.value,n);return i instanceof Promise?i.then(e=>(n.value=e,n)):(n.value=i,n)}});function dl(e){return new ul({type:`transform`,transform:e})}var fl=M(`ZodOptional`,(e,t)=>{aa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>qs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function pl(e){return new fl({type:`optional`,innerType:e})}var ml=M(`ZodExactOptional`,(e,t)=>{oa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>qs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function hl(e){return new ml({type:`optional`,innerType:e})}var gl=M(`ZodNullable`,(e,t)=>{sa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Rs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function _l(e){return new gl({type:`nullable`,innerType:e})}var vl=M(`ZodDefault`,(e,t)=>{ca.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Hs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeDefault=e.unwrap});function yl(e,t){return new vl({type:`default`,innerType:e,get defaultValue(){return typeof t==`function`?t():xt(t)}})}var bl=M(`ZodPrefault`,(e,t)=>{P.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Us(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function xl(e,t){return new bl({type:`prefault`,innerType:e,get defaultValue(){return typeof t==`function`?t():xt(t)}})}var B=M(`ZodNonOptional`,(e,t)=>{F.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>zs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Sl(e,t){return new B({type:`nonoptional`,innerType:e,...k(t)})}var Cl=M(`ZodCatch`,(e,t)=>{fa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ws(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeCatch=e.unwrap});function wl(e,t){return new Cl({type:`catch`,innerType:e,catchValue:typeof t==`function`?t:sn(t)})}var Tl=M(`ZodPipe`,(e,t)=>{pa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Gs(e,t,n,r),e.in=t.in,e.out=t.out});function El(e,t){return new Tl({type:`pipe`,in:e,out:t})}var Dl=M(`ZodReadonly`,(e,t)=>{ha.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ks(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Ol(e){return new Dl({type:`readonly`,innerType:e})}var kl=M(`ZodCustom`,(e,t)=>{_a.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ds(e,t,n,r)});function Al(e,t={}){return Uo(kl,e,t)}function jl(e,t){return Wo(e,t)}function Ml(e){return mo(hc,e)}var Nl=c(),Pl=Uint8Array,Fl=Uint16Array,Il=Int32Array,Ll=new Pl([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),Rl=new Pl([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),zl=new Pl([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),Bl=function(e,t){for(var n=new Fl(31),r=0;r<31;++r)n[r]=t+=1<<e[r-1];for(var i=new Il(n[30]),r=1;r<30;++r)for(var a=n[r];a<n[r+1];++a)i[a]=a-n[r]<<5|r;return{b:n,r:i}},Vl=Bl(Ll,2),Hl=Vl.b,Ul=Vl.r;Hl[28]=258,Ul[258]=28;var Wl=Bl(Rl,0),Gl=Wl.b;Wl.r;for(var Kl=new Fl(32768),ql=0;ql<32768;++ql){var Jl=(ql&43690)>>1|(ql&21845)<<1;Jl=(Jl&52428)>>2|(Jl&13107)<<2,Jl=(Jl&61680)>>4|(Jl&3855)<<4,Kl[ql]=((Jl&65280)>>8|(Jl&255)<<8)>>1}for(var Yl=(function(e,t,n){for(var r=e.length,i=0,a=new Fl(t);i<r;++i)e[i]&&++a[e[i]-1];var o=new Fl(t);for(i=1;i<t;++i)o[i]=o[i-1]+a[i-1]<<1;var s;if(n){s=new Fl(1<<t);var c=15-t;for(i=0;i<r;++i)if(e[i])for(var l=i<<4|e[i],u=t-e[i],d=o[e[i]-1]++<<u,f=d|(1<<u)-1;d<=f;++d)s[Kl[d]>>c]=l}else for(s=new Fl(r),i=0;i<r;++i)e[i]&&(s[i]=Kl[o[e[i]-1]++]>>15-e[i]);return s}),Xl=new Pl(288),ql=0;ql<144;++ql)Xl[ql]=8;for(var ql=144;ql<256;++ql)Xl[ql]=9;for(var ql=256;ql<280;++ql)Xl[ql]=7;for(var ql=280;ql<288;++ql)Xl[ql]=8;for(var Zl=new Pl(32),ql=0;ql<32;++ql)Zl[ql]=5;var Ql=Yl(Xl,9,1),$l=Yl(Zl,5,1),eu=function(e){for(var t=e[0],n=1;n<e.length;++n)e[n]>t&&(t=e[n]);return t},tu=function(e,t,n){var r=t/8|0;return(e[r]|e[r+1]<<8)>>(t&7)&n},nu=function(e,t){var n=t/8|0;return(e[n]|e[n+1]<<8|e[n+2]<<16)>>(t&7)},ru=function(e){return(e+7)/8|0},iu=function(e,t,n){return(t==null||t<0)&&(t=0),(n==null||n>e.length)&&(n=e.length),new Pl(e.subarray(t,n))},au=[`unexpected EOF`,`invalid block type`,`invalid length/literal`,`invalid distance`,`stream finished`,`no stream handler`,,`no callback`,`invalid UTF-8 data`,`invalid extra field`,`date not in range 1980-2099`,`filename too long`,`stream finishing`,`invalid zip data`,`comment too long`],ou=function(e,t,n){var r=Error(t||au[e]);if(r.code=e,Error.captureStackTrace&&Error.captureStackTrace(r,ou),!n)throw r;return r},su=function(e,t,n,r){var i=e.length,a=r?r.length:0,o=i*8,s=!n,c=t.i,l=s||c!=2,u=t.f||0,d=t.p||0,f=t.b||0,p=t.l,m=t.d,h=t.m,g=t.n;if(!i||u&&!p)return s?new Pl(0):n.subarray(0,t.b||0);s&&(n=new Pl(i*3));var _=function(e){var t=n.length;if(e>t){var r=new Pl(Math.max(t*2,e));r.set(n),n=r}};do{if(!p){u=tu(e,d,1);var v=tu(e,d+1,3);if(d+=3,!v){var y=ru(d)+4,b=e[y-4]|e[y-3]<<8,x=y+b;if(x>i){c&&ou(0);break}l&&_(f+b),n.set(e.subarray(y,Math.min(x,y+n.length-f)),f),t.b=f+=b,t.p=d=x*8,t.f=u;continue}if(v==1)p=Ql,m=$l,h=9,g=5;else if(v==2){var S=tu(e,d,31)+257,C=tu(e,d+10,15)+4,ee=S+tu(e,d+5,31)+1;d+=14;for(var w=new Pl(ee),te=new Pl(19),T=0;T<C;++T)te[zl[T]]=tu(e,d+T*3,7);d+=C*3;for(var ne=eu(te),re=(1<<ne)-1,ie=Yl(te,ne,1),T=0;T<ee;){var ae=ie[tu(e,d,re)];d+=ae&15;var y=ae>>4;if(y<16)w[T++]=y;else{var oe=0,se=0;for(y==16?(se=3+tu(e,d,3),d+=2,oe=w[T-1]):y==17?(se=3+tu(e,d,7),d+=3):y==18&&(se=11+tu(e,d,127),d+=7);se--;)w[T++]=oe}}var ce=w.subarray(0,S),le=w.subarray(S);h=eu(ce),g=eu(le),p=Yl(ce,h,1),m=Yl(le,g,1)}else ou(1);if(d>o){c&&ou(0);break}}l&&_(f+131072);for(var ue=(1<<h)-1,de=(1<<g)-1,fe=d;;fe=d){var oe=p[nu(e,d)&ue],pe=oe>>4;if(d+=oe&15,d>o){c&&ou(0);break}if(oe||ou(2),pe<256)n[f++]=pe;else if(pe==256){fe=d,p=null;break}else{var me=pe-254;if(pe>264){var T=pe-257,he=Ll[T];me=tu(e,d,(1<<he)-1)+Hl[T],d+=he}var ge=m[nu(e,d)&de],_e=ge>>4;ge||ou(3),d+=ge&15;var le=Gl[_e];if(_e>3){var he=Rl[_e];le+=nu(e,d)&(1<<he)-1,d+=he}if(d>o){c&&ou(0);break}l&&_(f+131072);var ve=f+me;if(f<le){var ye=a-le,be=Math.min(le,ve);for(ye+f<0&&ou(3);f<be;++f)n[f]=r[ye+f]}for(;f<ve;++f)n[f]=n[f-le]}}t.l=p,t.p=fe,t.b=f,t.f=u,p&&(u=1,t.m=h,t.d=m,t.n=g)}while(!u&&(l||f<n.length));return f!=n.length&&s?iu(n,0,f):n.subarray(0,f)},cu=new Pl(0);function V(e,t){return su(e,{i:2},t&&t.out,t&&t.dictionary)}var lu=typeof TextDecoder<`u`&&new TextDecoder;try{lu.decode(cu,{stream:!0})}catch{}var uu=function(e){for(var t=``,n=0;;){var r=e[n++],i=(r>127)+(r>223)+(r>239);if(n+i>e.length)return{s:t,r:iu(e,n-1)};i?i==3?(r=((r&15)<<18|(e[n++]&63)<<12|(e[n++]&63)<<6|e[n++]&63)-65536,t+=String.fromCharCode(55296|r>>10,56320|r&1023)):i&1?t+=String.fromCharCode((r&31)<<6|e[n++]&63):t+=String.fromCharCode((r&15)<<12|(e[n++]&63)<<6|e[n++]&63):t+=String.fromCharCode(r)}};function du(e,t){if(t){for(var n=``,r=0;r<e.length;r+=16384)n+=String.fromCharCode.apply(null,e.subarray(r,r+16384));return n}if(lu)return lu.decode(e);var i=uu(e),a=i.s,n=i.r;return n.length&&ou(8),a}var H=Rc().min(0).max(1e5),fu=pc().max(4e3),pu=[`Утром натощак`,`После тренировки`,`Другое`],mu={weight:`Вес`,waist:`Талия`,chest:`Грудь`,arm:`Бицепс`,hips:`Бёдра`,shoulders:`Плечи`},hu={kcal:`Калории`,protein:`Белки`,fat:`Жиры`,carbs:`Углеводы`,water:`Вода`,sleep:`Сон`},gu={...mu,...hu},_u=Object.keys(gu),vu=e=>e===`weight`?`кг`:e===`kcal`?`ккал`:e===`water`?`мл`:e===`sleep`?`ч`:e in mu?`см`:`г`,yu={id:pc().min(1).max(100),date:Ml(),note:fu.default(``)},bu=Xc({...yu,kind:ll(`day`),context:sl(pu).default(`Другое`),approx:Hc().optional(),creatine:Hc().optional(),values:al(sl(_u),H)}),xu=Xc({name:fu,load:H.optional(),unit:sl([`кг`,`пл.`,`свой вес`]),reps:Jc(H.int().positive()).max(50),rir:fu.default(``),goal:fu.default(``)}),Su=el(`kind`,[bu,Xc({...yu,kind:ll(`gym`),plan:sl([`А`,`Б`,`Своя`]),minutes:H.optional(),shoulder:fu.default(``),items:Jc(xu).max(100)})]),U=Xc({version:ll(1),goal:H.positive(),defaults:il(pc(),H).optional(),height:H.optional(),calories:H.positive().optional(),entries:Jc(Su).max(2e4)}).refine(e=>new Set(e.entries.map(e=>e.id)).size===e.entries.length),Cu={version:1,goal:80,entries:[]},W=e=>e.toLocaleString(`ru-RU`,{maximumFractionDigits:2}),wu=e=>(e>0?`+`:``)+W(e),Tu=(e=new Date)=>new Date(e.getTime()-e.getTimezoneOffset()*6e4).toISOString().slice(0,10),Eu=(e,t)=>{let n=new Date(e+`T12:00`);return n.setDate(n.getDate()+t),Tu(n)},Du=(e,t=!1)=>new Date(e+`T12:00`).toLocaleDateString(`ru-RU`,{day:`numeric`,month:t?`long`:`short`}).replace(`.`,``),Ou=e=>e.kind===`day`&&e.approx?`≈ `+Du(e.date):Du(e.date),ku=e=>e.reduce((e,t)=>e+t,0),Au=e=>e.length?ku(e)/e.length:void 0,ju=e=>e.entries.slice().sort((e,t)=>t.date.localeCompare(e.date)),Mu=e=>ju(e).filter(e=>e.kind===`gym`),Nu=e=>ju(e).filter(e=>e.kind===`day`),Pu=e=>{let t=e.items.flatMap(e=>e.reps);return{sets:t.length,reps:ku(t),done:e.items.filter(e=>e.reps.length).length}},Fu=e=>e.unit===`свой вес`?e.unit:e.load===void 0?`—`:W(e.load)+` `+e.unit;function Iu(e,t=Tu()){let n=Mu(e).find(e=>e.plan!==`Своя`),r=t;for(;![2,4,6].includes(new Date(r+`T12:00`).getDay())||Mu(e).some(e=>e.date===r);)r=Eu(r,1);return{date:r,plan:n?.plan===`А`?`Б`:`А`}}var Lu={А:[[`Бабочка`,3,`12`,`пл.`],[`Вертикальная тяга`,3,`10`,`пл.`],[`Горизонтальная тяга`,2,`12`,`пл.`],[`Махи`,3,`15–20`,`кг`],[`EZ-штанга`,3,`10–12`,`кг`],[`Трицепс на блоке`,3,`12`,`пл.`],[`Разгибание ног`,3,`12–15`,`пл.`]],Б:[[`Горизонтальная тяга`,3,`12`,`пл.`],[`Бабочка`,3,`12`,`пл.`],[`Вертикальная тяга`,2,`10`,`пл.`],[`Махи`,3,`18–20`,`кг`],[`Обратная бабочка`,2,`12`,`пл.`],[`Молотки`,3,`12`,`кг`],[`Трицепс`,3,`12`,`пл.`],[`Сгибание ног`,2,`10–15`,`пл.`]],Своя:[[``,3,``,`кг`]]};function Ru(e,t){let n=Mu(e).flatMap(e=>e.items);return Lu[t].map(([t,r,i,a])=>{let o=n.find(e=>e.name===t&&e.reps.length);return{name:t,unit:o?.unit??a,load:o?.load??e.defaults?.[t],reps:[],goal:i?r+` × `+i:``,rir:``}})}function zu(e,t=Tu()){let n=Nu(e).filter(e=>e.context===pu[0]&&e.values.weight!==void 0&&!e.approx);function r(e){let t=new Map;for(let r of n)r.date<=e&&r.date>=Eu(e,-6)&&!t.has(r.date)&&t.set(r.date,r.values.weight);return{avg:Au([...t.values()]),n:t.size}}let i=r(t),a=r(Eu(t,-7));return{a:i,b:a,change:i.n>=3&&a.n>=3?i.avg-a.avg:void 0}}function Bu(e,t,n){let r=Mu(e).filter(e=>e.date<t.date&&e.plan===t.plan).flatMap(e=>e.items).find(e=>e.name===n.name&&e.unit===n.unit&&e.load===n.load&&e.reps.length===n.reps.length);if(r&&n.reps.length&&(n.load!==void 0||n.unit===`свой вес`))return ku(n.reps)-ku(r.reps)}function Vu(e){let t=zu(e),n=[`Дневник набора массы • `+Tu(),`Цель `+W(e.goal)+` кг`+(e.height?` · рост `+e.height+` см`:``)+(e.calories?` · цель `+e.calories+` ккал/день`:``)];t.a.n&&n.push(`Утренний вес за 7 дней в среднем `+W(t.a.avg)+` кг (`+t.a.n+` дн.)`+(t.change===void 0?``:` · к предыдущей неделе `+wu(t.change)+` кг`));for(let t of ju(e).reverse()){if(n.push(``,(t.kind===`day`&&t.approx?`≈ `:``)+t.date),t.kind===`day`)n.push(_u.filter(e=>t.values[e]!==void 0).map(e=>gu[e]+` `+W(t.values[e])+` `+vu(e)+(e===`weight`?` (`+t.context+`)`:``)).join(` · `)),t.creatine!==void 0&&n.push(`Креатин `+(t.creatine?`да`:`нет`));else{let e=Pu(t);n.push(`Тренировка `+t.plan+(t.minutes?` · `+t.minutes+` мин`:``)+` · подходов `+e.sets+` · повторений `+e.reps);for(let e of t.items)n.push(`- `+e.name+` · `+(e.reps.length?Fu(e)+` · `+e.reps.join(`/`)+(e.rir?` · запас `+e.rir:``):`пропуск`)+(e.goal?` · цель `+e.goal:``));t.shoulder&&n.push(`Плечо — `+t.shoulder)}t.note&&n.push(t.note)}return n.concat(``,`Оцени динамику с учётом условий замеров и предложи цели на следующую тренировку.`).join(`
-`)}function Hu(e){let t=e.trim().split(`#import=`).at(-1);if(t.length>1e4)throw Error();let n=atob(t.replaceAll(`-`,`+`).replaceAll(`_`,`/`));return U.parse(JSON.parse(du(V(Uint8Array.from(n,e=>e.charCodeAt(0)),{out:new Uint8Array(1e5)}))))}function Uu(){let e=Tu(),t={version:1,goal:85,calories:3e3,entries:[]};[76.4,76.65,76.5,76.94,77,77.35,77.23,77.1,77.6,77.72,77.36,77.6,77.9,77.72,78.12,78.25,78.03,77.8,78.1,78.26,78.5,78.37,78.66,78.58,78.85,78.62,78.4,78.9,79,79.25].forEach((n,r)=>{let i=Eu(e,r-29);t.entries.unshift({id:`day`+r,kind:`day`,date:i,context:`Утром натощак`,note:``,values:{weight:n,...r%7==1?{waist:81+r*.02,arm:34+r*.05,chest:99+r*.07}:{},kcal:r===29?2180:2600+r%5*90,protein:130+r%4*4,fat:62+r%5*2,carbs:250+r%5*7}})});for(let n=0;n<10;n++){let r=n%2?`Б`:`А`,i=Eu(e,-28+3*n),a=Ru(t,r).map((e,t)=>({...e,load:[7,9,11,6,8,12,8,6][t],reps:Array.from({length:Number(e.goal[0])},(e,r)=>(t===3?15:9)+Math.floor(n/3)-r+t%2)}));t.entries.unshift({kind:`gym`,plan:r,date:i,id:`gym`+n,note:``,minutes:68+n%4,items:a,shoulder:``})}return t}var Wu=e((e=>{var t=Symbol.for(`react.transitional.element`);function n(e,n,r){var i=null;if(r!==void 0&&(i=``+r),n.key!==void 0&&(i=``+n.key),`key`in n)for(var a in r={},n)a!==`key`&&(r[a]=n[a]);else r=n;return n=r.ref,{$$typeof:t,type:e,key:i,ref:n===void 0?null:n,props:r}}e.Fragment=Symbol.for(`react.fragment`),e.jsx=n,e.jsxs=n})),G=e(((e,t)=>{t.exports=Wu()}))(),Gu=[7,30,90,0];function Ku({db:e,today:t,open:n,detail:r=!1}){let[i,a]=(0,y.useState)(30),[o,s]=(0,y.useState)(-1),[c,l]=(0,y.useState)(`weight`),[u,d]=(0,y.useState)(!1),f=Nu(e).filter(e=>e.values[c]!==void 0&&(!i||e.date>=Eu(t,1-i))&&(!u||c!==`weight`||e.context===pu[0])).reverse(),p=f.map(e=>e.values[c]),m=p.at(-1),h=m===void 0?0:m-p[0],g=Math.min(...p),_=Math.max(...p),v=Math.max(c===`kcal`?50:.25,Math.ceil((_-g)*1.16)/4),b=Math.max(0,Math.round(((_+g)/2-v*2)*4)/4),x=e=>Date.parse(e.date),S=f.map((e,t)=>({x:f.length===1?50:x(f[0])===x(f.at(-1))?t*100/(f.length-1):100*(x(e)-x(f[0]))/(x(f.at(-1))-x(f[0])),y:100-(p[t]-b)*25/v})),C=S.map(({x:e,y:t},n)=>{if(!n)return`M`+e+` `+t;let r=S[n-1],i=(e-r.x)*.4;return`C`+(r.x+i)+` `+r.y+` `+(e-i)+` `+t+` `+e+` `+t}).join(` `),ee=S[o]?o:S.length-1,w=S[ee],te=f[ee];return(0,G.jsxs)(`section`,{className:`graph card`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(Ie,{}),r?(0,G.jsx)(`select`,{"aria-label":`Показатель`,value:c,onChange:e=>{l(e.target.value),s(-1)},children:_u.map(e=>(0,G.jsx)(`option`,{value:e,children:gu[e]},e))}):`Вес тела`]}),(0,G.jsx)(`div`,{className:`switch`,children:Gu.map(e=>(0,G.jsx)(`button`,{className:e===i?`on`:``,onClick:()=>{a(e),s(-1)},children:e?e+`д`:`Всё`},e))})]}),r&&c===`weight`&&(0,G.jsxs)(`label`,{className:`check`,children:[(0,G.jsx)(`input`,{type:`checkbox`,checked:u,onChange:()=>{d(!u),s(-1)}}),` `,`Только утром натощак`]}),te?(0,G.jsxs)(G.Fragment,{children:[(0,G.jsxs)(`div`,{className:`number`,children:[W(p[ee]),(0,G.jsx)(`small`,{children:vu(c)}),p.length>1&&o<0&&(0,G.jsxs)(`span`,{className:`delta `+(h<0?`minus`:``),children:[(0,G.jsx)(Ke,{}),wu(h),` `,vu(c)]})]}),(0,G.jsxs)(`div`,{className:`subtitle`,children:[Ou(te),c===`weight`?` · `+te.context.toLowerCase():``]}),(0,G.jsxs)(`div`,{className:`plot`,tabIndex:0,role:`slider`,"aria-label":`Точки графика`,"aria-valuemin":1,"aria-valuemax":f.length,"aria-valuenow":ee+1,"aria-valuetext":Ou(te)+` `+W(p[ee]),onKeyDown:e=>{e.key===`ArrowLeft`&&s(Math.max(0,ee-1)),e.key===`ArrowRight`&&s(ee===S.length-1?-1:ee+1)},onPointerLeave:()=>s(-1),onPointerDown:T,onPointerMove:T,onPointerUp:e=>{e.pointerType===`touch`&&setTimeout(()=>s(-1),2400)},children:[[4,3,2,1,0].map(e=>(0,G.jsx)(`div`,{className:`gridline`,style:{top:(4-e)*25+`%`},children:(0,G.jsx)(`span`,{children:W(b+e*v)})},e)),(0,G.jsxs)(`svg`,{viewBox:`0 0 100 100`,preserveAspectRatio:`none`,children:[(0,G.jsx)(`defs`,{children:(0,G.jsxs)(`linearGradient`,{id:`fill`,x1:`0`,y1:`0`,x2:`0`,y2:`1`,children:[(0,G.jsx)(`stop`,{stopColor:`#ffcc3d`,stopOpacity:`.34`}),(0,G.jsx)(`stop`,{offset:`1`,stopColor:`#ffcc3d`,stopOpacity:`.01`})]})}),S.length>1&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(`path`,{d:C+`L100 100 L0 100Z`,fill:`url(#fill)`}),(0,G.jsx)(`path`,{d:C,fill:`none`,stroke:`#ffcf48`,strokeWidth:`3`,vectorEffect:`non-scaling-stroke`})]})]}),S.length<12&&S.map((e,t)=>(0,G.jsx)(`i`,{className:`dot`,style:{left:e.x+`%`,top:e.y+`%`}},t)),(0,G.jsx)(`div`,{className:`cursor`,style:{left:w.x+`%`,top:w.y+`%`}}),Array.from({length:Math.min(5,f.length)},(e,t)=>Math.round(t*(f.length-1)/Math.max(1,Math.min(4,f.length-1)))).map((e,t,n)=>(0,G.jsx)(`span`,{className:`tick`,style:{left:S[e].x+`%`,transform:`translateX(-`+(S[e].x>90?88:S[e].x<10?15:50)+`%)`},children:t===0||t===n.length-1||S[e].x-S[n[t-1]].x>20&&100-S[e].x>20?Ou(f[e]):``},e))]})]}):(0,G.jsxs)(`div`,{className:`empty`,children:[`За этот период записей нет`,(0,G.jsxs)(`button`,{className:`soft`,onClick:()=>n(`day`),children:[(0,G.jsx)(Me,{}),`Добавить замер`]})]})]});function T(e){let t=e.currentTarget.getBoundingClientRect(),n=(e.clientX-t.left)*100/t.width;s(S.reduce((e,t,r)=>Math.abs(n-t.x)<Math.abs(n-S[e].x)?r:e,0))}}function qu({db:e,open:t}){let n=Nu(e).filter(e=>e.values.weight).map(e=>e.values.weight),r=e.goal-n[0],i=n.at(-1),a=i===void 0?0:r<=0?100:Math.max(0,Math.round(100*(n[0]-i)/(e.goal-i)));return(0,G.jsxs)(`section`,{className:`card goal`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(He,{}),`Цель · `,W(e.goal),` кг`]}),(0,G.jsx)(`button`,{"aria-label":`Настроить цель`,className:`mini`,onClick:()=>t(`settings`),children:(0,G.jsx)(Ae,{})})]}),(0,G.jsx)(`div`,{className:`bar`,children:(0,G.jsx)(`div`,{style:{width:a+`%`}})}),(0,G.jsxs)(`div`,{className:`row muted`,children:[(0,G.jsx)(`span`,{children:i?r>0?`Осталось `+W(r)+` кг`:`Цель достигнута`:`Добавь первый вес`}),(0,G.jsxs)(`strong`,{children:[a,`%`]})]})]})}function Ju({db:e,open:t,today:n}){let{date:r,plan:i}=Iu(e,n),a=localStorage.getItem(`forma.draft`);return(0,G.jsxs)(`section`,{className:`session`,children:[(0,G.jsx)(`img`,{src:`./dumbbell.webp`,alt:``}),(0,G.jsxs)(`div`,{children:[(0,G.jsxs)(`b`,{children:[(0,G.jsx)(ae,{}),a?`Черновик`:(r===n?`Сегодня`:r===Eu(n,1)?`Завтра`:new Date(r+`T12:00`).toLocaleDateString(`ru`,{weekday:`short`}))+`, `+Du(r,!0)]}),(0,G.jsx)(`h2`,{children:a?`В процессе`:`Тренировка `+i}),(0,G.jsx)(`p`,{children:a?`Подходы сохранены`:Ru(e,i).length+` упражнений`})]}),(0,G.jsxs)(`button`,{onClick:()=>t(`gym`),children:[a?`Продолжить`:`Начать`,(0,G.jsx)(T,{})]})]})}function Yu({db:e,open:t,today:n}){let r=Nu(e).find(e=>e.date===n&&(e.values.kcal!==void 0||e.values.protein!==void 0||e.values.fat!==void 0||e.values.carbs!==void 0)),i=r?.values,a=i?.kcal,o=e.calories;return(0,G.jsxs)(`section`,{className:`card nutrition`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(Xe,{}),`Питание сегодня`]}),(0,G.jsx)(`button`,{className:`mini`,"aria-label":`Записать питание`,onClick:()=>t(`food`,r),children:r?(0,G.jsx)(Ae,{}):(0,G.jsx)(Me,{})})]}),(0,G.jsxs)(`div`,{className:`meal`,children:[(0,G.jsx)(`div`,{className:`ring`,style:{background:`conic-gradient(var(--gold) `+(o&&a?Math.min(100,a/o*100):0)+`%,#36373b 0)`},children:(0,G.jsxs)(`div`,{children:[(0,G.jsx)(Ce,{}),(0,G.jsx)(`strong`,{children:a===void 0?`—`:W(a)}),(0,G.jsxs)(`small`,{children:[o?`из `+W(o)+` `:``,`ккал`]})]})}),(0,G.jsx)(`div`,{children:[`protein`,`fat`,`carbs`].map(e=>(0,G.jsxs)(`div`,{className:`macro `+e,children:[gu[e],(0,G.jsxs)(`strong`,{children:[i?.[e]===void 0?`—`:W(i[e]),` г`]})]},e))})]}),!r&&(0,G.jsx)(`button`,{className:`soft wide`,onClick:()=>t(`food`),children:`Записать КБЖУ`})]})}function Xu({w:e,db:t}){let n=Pu(e);return(0,G.jsxs)(G.Fragment,{children:[(0,G.jsxs)(`div`,{className:`summary`,children:[(0,G.jsxs)(`span`,{children:[(0,G.jsx)(he,{}),e.minutes||`—`,` мин`]}),(0,G.jsxs)(`span`,{children:[(0,G.jsx)(E,{}),n.sets,` подх.`]}),(0,G.jsxs)(`span`,{children:[(0,G.jsx)(Pe,{}),n.reps,` повт.`]})]}),(0,G.jsxs)(`div`,{className:`table`,children:[(0,G.jsxs)(`div`,{children:[(0,G.jsx)(`span`,{children:`Упражнение`}),(0,G.jsx)(`span`,{children:`Вес`}),(0,G.jsx)(`span`,{children:`Повторения`})]}),e.items.map((n,r)=>{let i=Bu(t,e,n);return(0,G.jsxs)(`div`,{children:[(0,G.jsx)(`strong`,{children:n.name}),(0,G.jsx)(`span`,{children:Fu(n)}),(0,G.jsxs)(`span`,{children:[n.reps.join(` / `)||`Пропуск`,i!==void 0&&i!==0&&(0,G.jsxs)(`em`,{className:i>0?`positive`:`minus`,children:[` `,wu(i)]})]})]},r)})]})]})}function Zu(e){let t=Mu(e.db)[0];return(0,G.jsxs)(`div`,{className:`dashboard`,children:[(0,G.jsx)(Ku,{...e}),(0,G.jsxs)(`aside`,{children:[(0,G.jsx)(Ju,{...e}),(0,G.jsx)(qu,{...e})]}),(0,G.jsxs)(`section`,{className:`card last`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(ye,{}),`Последняя тренировка`]}),(0,G.jsxs)(`button`,{className:`link`,onClick:()=>e.open(`log`),children:[`История`,(0,G.jsx)(de,{})]})]}),t?(0,G.jsxs)(G.Fragment,{children:[(0,G.jsxs)(`button`,{className:`work-title`,onClick:()=>e.open(`gym`,t),children:[(0,G.jsx)(`b`,{children:t.plan}),`Тренировка `,t.plan,(0,G.jsx)(`small`,{children:Du(t.date,!0)}),(0,G.jsx)(de,{})]}),(0,G.jsx)(Xu,{w:t,db:e.db})]}):(0,G.jsxs)(`div`,{className:`empty`,children:[`Здесь появятся твои подходы`,(0,G.jsx)(`button`,{className:`soft`,onClick:()=>e.open(`gym`),children:`Записать тренировку`})]})]}),(0,G.jsxs)(`div`,{className:`stack`,children:[(0,G.jsx)(Yu,{...e}),(0,G.jsx)(Qu,{...e,compact:!0})]})]})}function Qu({db:e,today:t,compact:n,open:r}){let{a:i,b:a,change:o}=zu(e,t),s=Nu(e),c=s.filter(e=>e.values.weight),l=Mu(e)[0],u=c.length>1?c[0].values.weight-c.at(-1).values.weight:void 0,d=Au(s.filter(e=>e.date>=Eu(t,-6)&&e.date<=t).flatMap(e=>e.values.kcal??[]));return(0,G.jsxs)(`section`,{className:`card insights`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(w,{}),`Анализ прогресса`]}),n&&(0,G.jsx)(`button`,{className:`mini`,"aria-label":`Открыть аналитику`,onClick:()=>r(`analysis`),children:(0,G.jsx)(re,{})})]}),u!==void 0&&(0,G.jsxs)(`p`,{children:[`С `,Ou(c.at(-1)),` вес изменился на `,(0,G.jsxs)(`b`,{children:[wu(u),` кг`]}),`.`,` `,new Set(c.map(e=>e.context)).size>1?`Условия взвешиваний различаются.`:``]}),(0,G.jsxs)(`p`,{children:[i.n?`Средний вес утром за 7 дней — `+W(i.avg)+` кг. `:``,o===void 0?`Для сравнения недель нужно по 3 утренних замера. За эту неделю `+i.n+`, за прошлую `+a.n+`.`:`Изменение за неделю `+wu(o)+` кг.`]}),!n&&(0,G.jsxs)(G.Fragment,{children:[d!==void 0&&(0,G.jsxs)(`p`,{children:[`Питание за 7 дней в среднем `,(0,G.jsxs)(`b`,{children:[W(d),` ккал`]}),` в день с записью.`,e.calories?` Разница с целью `+wu(d-e.calories)+` ккал.`:``]}),(0,G.jsxs)(`p`,{children:[`За 7 дней тренировок`,` `,(0,G.jsx)(`b`,{children:Mu(e).filter(e=>e.date>=Eu(t,-6)).length}),` `,`из 3 по плану.`]}),l?.shoulder&&(0,G.jsxs)(`p`,{children:[`Плечо на последней тренировке — `,l.shoulder,`.`]})]})]})}function $u(e){let{db:t}=e,n=Mu(t)[0];return(0,G.jsxs)(`div`,{className:`dashboard`,children:[(0,G.jsx)(Ku,{...e,detail:!0}),(0,G.jsx)(Qu,{...e}),(0,G.jsxs)(`section`,{className:`card`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(ye,{}),`Прогресс по упражнениям`]}),(0,G.jsx)(`p`,{children:`Сравниваем повторения в одинаковой программе при том же весе и числе подходов.`}),n?(0,G.jsx)(Xu,{w:n,db:t}):(0,G.jsx)(`p`,{children:`Добавь тренировку для сравнения.`}),(0,G.jsx)(`p`,{children:`Если сравнения пока нет, показаны только результаты последней тренировки.`})]}),(0,G.jsxs)(`section`,{className:`card`,children:[(0,G.jsxs)(`h2`,{children:[(0,G.jsx)(Ie,{}),`Замеры`]}),Object.keys(mu).map(e=>{let n=Nu(t).flatMap(t=>t.values[e]??[]);return(0,G.jsxs)(`div`,{className:`row measure`,children:[gu[e],(0,G.jsxs)(`b`,{children:[n.length?W(n[0])+` `+vu(e):`—`,` `,n.length>1?` (`+wu(n[0]-n.at(-1))+`)`:``]})]},e)}),(0,G.jsx)(`button`,{className:`soft wide`,onClick:()=>e.open(`day`),children:`Добавить замеры`})]})]})}var K=`forma.draft`,q=e=>e.trim()?Number(e.replace(`,`,`.`)):void 0,J=()=>crypto.randomUUID();function Y({name:e,value:t,required:n=!1,placeholder:r=``,min:i=0}){return(0,G.jsx)(`input`,{name:e,type:`text`,inputMode:`decimal`,required:n,pattern:`[0-9]{1,5}([.,][0-9]{1,2})?`,defaultValue:t,placeholder:r||`—`,onChange:e=>{e.target.setCustomValidity((q(e.target.value)??i)<i?`Минимум `+i:``)}})}function X({date:e,onChange:t}){return(0,G.jsxs)(`label`,{children:[`Дата`,(0,G.jsx)(`input`,{type:`date`,required:!0,max:Tu(),name:`date`,defaultValue:e??Tu(),onChange:e=>t?.(e.target.value)})]})}function ed({entry:e,save:t,db:n}){return(0,G.jsxs)(`div`,{className:`actions`,children:[(0,G.jsxs)(`button`,{className:`primary`,type:`submit`,children:[(0,G.jsx)(le,{}),`Сохранить`]}),e&&(0,G.jsx)(`button`,{type:`button`,className:`danger`,"aria-label":`Удалить запись`,onClick:()=>{confirm(`Удалить эту запись?`)&&t({...n,entries:n.entries.filter(t=>t.id!==e.id)})},children:(0,G.jsx)(We,{})})]})}function td(e){let t=e.entry,[n,r]=(0,y.useState)(t?.date??Tu()),i=Nu(e.db).find(e=>e.date===n),a=t??i,o=e=>(0,G.jsxs)(`fieldset`,{children:[(0,G.jsx)(`legend`,{children:e===hu?`Питание и сон`:`Тело`}),(0,G.jsx)(`div`,{className:`fields`,children:Object.keys(e).map(e=>(0,G.jsxs)(`label`,{children:[gu[e],`, `,vu(e),(0,G.jsx)(Y,{name:e,value:a?.values[e],min:e in mu?.01:0})]},e))}),e===mu?(0,G.jsxs)(G.Fragment,{children:[(0,G.jsxs)(`label`,{children:[`Условия взвешивания`,(0,G.jsx)(`select`,{name:`context`,defaultValue:a?.context??pu[0],children:pu.map(e=>(0,G.jsx)(`option`,{children:e},e))})]}),(0,G.jsxs)(`label`,{className:`check`,children:[(0,G.jsx)(`input`,{type:`checkbox`,name:`approx`,defaultChecked:a?.approx}),` `,`Примерная дата`]})]}):(0,G.jsxs)(`label`,{children:[`Креатин`,(0,G.jsxs)(`select`,{name:`creatine`,defaultValue:a?.creatine===void 0?``:String(a.creatine),children:[(0,G.jsx)(`option`,{value:``,children:`Не отмечено`}),(0,G.jsx)(`option`,{value:`true`,children:`Принимал`}),(0,G.jsx)(`option`,{value:`false`,children:`Пропустил`})]})]})]});return(0,G.jsxs)(`form`,{onSubmit:r=>{if(r.preventDefault(),t&&i&&t.id!==i.id)return alert(`За эту дату уже есть запись. Открой её в дневнике.`);let o=new FormData(r.currentTarget),s={};for(let e of Object.keys(gu)){let t=q(String(o.get(e)));t!==void 0&&(s[e]=t)}let c=String(o.get(`note`)).trim();if(!Object.keys(s).length&&!c&&!o.get(`creatine`))return alert(`Добавь хотя бы один показатель или заметку.`);let l={id:a?.id??J(),date:n,values:s,kind:`day`,note:c,context:o.get(`context`),approx:o.has(`approx`),creatine:o.get(`creatine`)?o.get(`creatine`)===`true`:void 0};e.save({...e.db,entries:[l,...e.db.entries.filter(e=>e.id!==a?.id)]})},children:[(0,G.jsx)(X,{date:n,onChange:r}),(0,G.jsxs)(`div`,{children:[!t&&i&&(0,G.jsx)(`p`,{children:`За этот день уже есть запись. Изменения дополнят её.`}),o(e.foodFirst?hu:mu),o(e.foodFirst?mu:hu),(0,G.jsxs)(`label`,{children:[`Заметки`,(0,G.jsx)(`textarea`,{name:`note`,maxLength:4e3,defaultValue:a?.note,placeholder:`Самочувствие, изменения формы, питание…`})]}),(0,G.jsx)(ed,{...e,entry:a})]},a?.id??`new`)]})}var nd=e=>({name:e.name,unit:e.unit,weight:e.load?.toString()??``,sets:e.reps.length?e.reps.map(String):Array(Number(e.goal[0])||3).fill(``),goal:e.goal,rir:e.rir,key:J()});function rd(e){let t=e.entry,n=t=>({plan:t,date:Tu(),minutes:``,shoulder:``,note:``,rows:Ru(e.db,t).map(nd)}),[r,i]=(0,y.useState)(()=>{if(t)return{...n(t.plan),date:t.date,minutes:String(t.minutes??``),shoulder:t.shoulder,note:t.note,rows:t.items.map(nd)};let r=localStorage.getItem(K);return r?JSON.parse(r):n(Iu(e.db).plan)});(0,y.useEffect)(()=>{if(!t)try{localStorage.setItem(K,JSON.stringify(r))}catch{alert(`Не удалось сохранить черновик. Проверь память устройства.`)}},[r]);let a=(e,t)=>i({...r,rows:r.rows.map(n=>e===n.key?{...n,...t}:n)});function o(n){n.preventDefault();let i=r.rows.filter(e=>e.name.trim()||e.sets.some(Boolean)).map(e=>({name:e.name.trim(),unit:e.unit,load:e.unit===`свой вес`?void 0:q(e.weight),reps:e.sets.filter(Boolean).map(Number),goal:e.goal,rir:e.rir}));if(!i.some(e=>e.reps.length))return alert(`Заполни повторения хотя бы в одном подходе.`);if(i.some(e=>!e.name))return alert(`Укажи название упражнения.`);let a={id:t?.id??J(),kind:`gym`,date:r.date,plan:r.plan,note:r.note,minutes:q(r.minutes),shoulder:r.shoulder,items:i};e.save({...e.db,entries:[a,...e.db.entries.filter(e=>e.id!==a.id)]})}return(0,G.jsxs)(`form`,{onSubmit:o,children:[!t&&(0,G.jsx)(`div`,{className:`tabs`,children:[`А`,`Б`,`Своя`].map(e=>(0,G.jsx)(`button`,{type:`button`,className:r.plan===e?`on`:``,onClick:()=>{r.plan!==e&&confirm(`Загрузить другой шаблон? Текущие упражнения заменятся.`)&&i({...r,plan:e,rows:n(e).rows})},children:e===`Своя`?e:`План `+e},e))}),(0,G.jsxs)(`div`,{className:`fields`,children:[(0,G.jsx)(X,{date:r.date,onChange:e=>i({...r,date:e})}),(0,G.jsxs)(`label`,{children:[`Время, мин`,(0,G.jsx)(`input`,{type:`text`,inputMode:`numeric`,pattern:`[1-9][0-9]{0,2}`,placeholder:`—`,value:r.minutes,onChange:e=>i({...r,minutes:e.target.value})})]})]}),(0,G.jsxs)(`p`,{children:[`Каждое поле — повторения за подход. Пустые поля не считаются.`,` `,!t&&`Черновик сохраняется автоматически.`]}),r.rows.map(n=>{let o=Mu(e.db).filter(e=>e.date<=r.date&&e.id!==t?.id&&e.plan===r.plan).flatMap(e=>e.items).find(e=>e.name===n.name&&e.reps.length);return(0,G.jsxs)(`div`,{className:`exercise`,children:[(0,G.jsxs)(`div`,{className:`row`,children:[(0,G.jsx)(`input`,{"aria-label":`Упражнение`,className:`exname`,placeholder:`Упражнение`,value:n.name,maxLength:100,onChange:e=>a(n.key,{name:e.target.value})}),(0,G.jsx)(`button`,{type:`button`,"aria-label":`Убрать упражнение`,className:`mini`,onClick:()=>{(!n.sets.some(Boolean)||confirm(`Убрать упражнение?`))&&i({...r,rows:r.rows.filter(e=>e!==n)})},children:(0,G.jsx)(We,{})})]}),n.goal&&(0,G.jsxs)(`small`,{children:[`Цель `,n.goal]}),o&&(0,G.jsxs)(`small`,{children:[` `,`· Было `,Fu(o),` × `,o.reps.join(`/`)]}),(0,G.jsxs)(`div`,{className:`inputs`,children:[(0,G.jsx)(`input`,{disabled:n.unit===`свой вес`,"aria-label":`Вес `+n.name,inputMode:`decimal`,pattern:`[0-9]{1,4}([.,][0-9]{1,2})?`,placeholder:`Вес`,value:n.unit===`свой вес`?``:n.weight,onChange:e=>a(n.key,{weight:e.target.value})}),(0,G.jsxs)(`select`,{"aria-label":`Единица`,value:n.unit,onChange:e=>a(n.key,{unit:e.target.value}),children:[(0,G.jsx)(`option`,{children:`кг`}),(0,G.jsx)(`option`,{children:`пл.`}),(0,G.jsx)(`option`,{children:`свой вес`})]}),(0,G.jsx)(`input`,{"aria-label":`Запас повторений`,maxLength:50,placeholder:`Запас`,value:n.rir,onChange:e=>a(n.key,{rir:e.target.value})})]}),(0,G.jsxs)(`div`,{className:`sets`,children:[n.sets.map((e,t)=>(0,G.jsx)(`input`,{inputMode:`numeric`,pattern:`[1-9][0-9]{0,2}`,"aria-label":n.name+` подход `+(t+1),placeholder:`П`+(t+1),value:e,onChange:e=>a(n.key,{sets:n.sets.map((n,r)=>t===r?e.target.value:n)})},t)),n.sets.length<50&&(0,G.jsx)(`button`,{type:`button`,className:`soft`,"aria-label":`Добавить подход`,onClick:()=>a(n.key,{sets:[...n.sets,``]}),children:(0,G.jsx)(Me,{})})]})]},n.key)}),(0,G.jsxs)(`button`,{className:`soft wide`,type:`button`,onClick:()=>i({...r,rows:[...r.rows,nd(Ru(e.db,`Своя`)[0])]}),children:[(0,G.jsx)(Me,{}),`Упражнение`]}),(0,G.jsxs)(`label`,{children:[`Как плечо?`,(0,G.jsx)(`input`,{value:r.shoulder,maxLength:250,placeholder:`Ощущения на тренировке`,onChange:e=>i({...r,shoulder:e.target.value})})]}),(0,G.jsxs)(`label`,{children:[`Заметки`,(0,G.jsx)(`textarea`,{value:r.note,maxLength:4e3,onChange:e=>i({...r,note:e.target.value})})]}),!t&&(0,G.jsx)(`button`,{className:`link`,type:`button`,onClick:()=>{confirm(`Удалить черновик?`)&&(localStorage.removeItem(`forma.draft`),e.close())},children:`Удалить черновик`}),(0,G.jsx)(ed,{...e})]})}function id(e){return(0,G.jsxs)(`form`,{onSubmit:t=>{t.preventDefault();let n=new FormData(t.currentTarget);e.save({...e.db,goal:q(String(n.get(`goal`))),height:q(String(n.get(`height`))),calories:q(String(n.get(`calories`)))})},children:[(0,G.jsxs)(`label`,{children:[`Целевой вес, кг`,(0,G.jsx)(Y,{name:`goal`,required:!0,min:1,value:e.db.goal})]}),(0,G.jsxs)(`label`,{children:[`Рост, см`,(0,G.jsx)(Y,{name:`height`,min:1,value:e.db.height})]}),(0,G.jsxs)(`label`,{children:[`Цель на день, ккал`,(0,G.jsx)(Y,{name:`calories`,min:1,value:e.db.calories})]}),(0,G.jsx)(`p`,{children:`Тренировки по вторникам, четвергам и субботам. Планы А и Б чередуются после записи занятия.`}),(0,G.jsx)(ed,{...e})]})}function ad(e,t){let n=document.createElement(`a`);n.href=URL.createObjectURL(new Blob([e],{type:t.endsWith(`.json`)?`application/json`:`text/plain;charset=utf-8`})),n.download=t,document.body.append(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(n.href),3e4)}function od({db:e}){let[t,n]=(0,y.useState)(0),[r,i]=(0,y.useState)(!1),a=Vu({...e,entries:ju(e).filter(e=>!t||e.date>=Eu(Tu(),1-t))});return(0,G.jsxs)(G.Fragment,{children:[(0,G.jsxs)(`label`,{children:[`Период отчёта`,(0,G.jsxs)(`select`,{value:t,onChange:e=>{n(Number(e.target.value)),i(!1)},children:[(0,G.jsx)(`option`,{value:`0`,children:`Всё время`}),(0,G.jsx)(`option`,{value:`7`,children:`7 дней`}),(0,G.jsx)(`option`,{value:`30`,children:`30 дней`})]})]}),(0,G.jsx)(`textarea`,{className:`report`,"aria-label":`Текст для чата`,value:a,readOnly:!0,onFocus:e=>e.target.select()}),(0,G.jsxs)(`button`,{className:`primary wide`,onClick:async()=>{try{await navigator.clipboard.writeText(a),i(!0)}catch{alert(`Выдели текст отчёта и скопируй вручную.`)}},children:[(0,G.jsx)(pe,{}),r?`Скопировано`:`Скопировать для чата`]}),(0,G.jsxs)(`div`,{className:`flex`,children:[(0,G.jsxs)(`button`,{className:`soft`,onClick:()=>ad(a,`forma-`+Tu()+`.txt`),children:[(0,G.jsx)(_e,{}),`Скачать TXT`]}),typeof navigator.share==`function`&&(0,G.jsxs)(`button`,{className:`soft`,onClick:()=>navigator.share({text:a}).catch(()=>{}),children:[(0,G.jsx)(Be,{}),`Поделиться`]})]}),(0,G.jsx)(`hr`,{}),(0,G.jsx)(`h2`,{children:`Резервная копия`}),(0,G.jsx)(`p`,{children:`Полный дневник и настройки в JSON. Файл содержит личные данные. Храни его в надёжном месте.`}),(0,G.jsxs)(`button`,{className:`soft wide`,onClick:()=>ad(JSON.stringify(e,null,2),`forma-`+Tu()+`.json`),children:[(0,G.jsx)(xe,{}),`Сохранить JSON`]})]})}function sd({initial:e,save:t,db:n}){let[r,i]=(0,y.useState)(e),[a,o]=(0,y.useState)(``);function s(e){try{let r=e.trim().startsWith(`{`)?U.parse(JSON.parse(e)):Hu(e);confirm(`Записей для импорта — `+r.entries.length+`. `+(n.entries.length?`Заменить текущие данные? Сохрани копию перед заменой.`:`Загрузить дневник?`))&&t(r)}catch{o(`Не удалось прочитать дневник. Проверь файл или вставь полную ссылку.`)}}return(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(`p`,{children:`На iPhone сначала добавь сайт на экран «Домой» через меню «Поделиться» в Safari. Открой приложение с иконки и импортируй записи там.`}),(0,G.jsxs)(`label`,{className:`soft wide`,children:[(0,G.jsx)(Je,{}),`Выбрать файл JSON`,(0,G.jsx)(`input`,{type:`file`,accept:`.json,application/json`,hidden:!0,onChange:async e=>{let t=e.target.files?.[0];t&&s(await t.text())}})]}),(0,G.jsxs)(`label`,{children:[`Или вставь личную ссылку с QR-кода`,(0,G.jsx)(`textarea`,{value:r,onChange:e=>i(e.target.value),placeholder:`https://…`})]}),a&&(0,G.jsx)(`p`,{role:`alert`,children:a}),e&&(0,G.jsx)(`button`,{className:`soft wide`,onClick:async()=>{try{await navigator.clipboard.writeText(e),alert(`Ссылка скопирована. Вставь её в разделе «Импорт» в приложении с экрана «Домой».`)}catch{alert(`Скопируй ссылку из поля вручную.`)}},children:`Скопировать для приложения`}),(0,G.jsx)(`button`,{disabled:!r,className:`primary wide`,onClick:()=>s(r),children:`Импортировать`})]})}var cd=`forma.v1`,ld=location.hash.startsWith(`#import=`)?location.href:``;ld&&history.replaceState(null,``,location.pathname);var ud=[[`Обзор`,Te],[`Дневник`,ke],[`Аналитика`,se]],dd={add:`Добавить запись`,day:`Вес и замеры`,food:`Питание и сон`,gym:`Тренировка`,export:`Экспорт`,settings:`Настройки`,import:`Импорт`,start:`Мой дневник`};function fd(){let e=localStorage.getItem(cd);return e?U.parse(JSON.parse(e)):null}function pd(){let[e,t]=(0,y.useState)(fd),[n,r]=(0,y.useState)(Tu()),[i,a]=(0,y.useState)(0),[o,s]=(0,y.useState)(0),[c,l]=(0,y.useState)(ld?`import`:null),[u,d]=(0,y.useState)(),[f,p]=(0,y.useState)(``),m=(0,y.useRef)(null),[h,g]=(0,y.useState)(0),_=!e,v=e??Uu();function b(){l(null),d(void 0),g(h+1)}function x(e){a(e),s(0),window.scrollTo(0,0)}let S=(e,t)=>{if(e===`log`||e===`analysis`)return x(e===`log`?1:2);t&&_?l(`start`):(d(t),l(e))};function C(e){try{let n=U.parse(e);localStorage.setItem(cd,JSON.stringify(n)),(c===`gym`&&!u||c===`import`)&&localStorage.removeItem(K),t(n),p(`Сохранено на устройстве`),b()}catch{alert(`Запись не сохранена. Проверь значения и свободное место на устройстве.`)}}(0,y.useEffect)(()=>{c?(m.current?.showModal(),m.current?.scrollTo(0,0),document.body.style.overflow=`hidden`):(m.current?.close(),document.body.style.overflow=``)},[c]),(0,y.useEffect)(()=>{let e=setTimeout(()=>p(``),2400);return()=>clearTimeout(e)},[f]),(0,y.useEffect)(()=>{let e=setInterval(()=>r(Tu()),3e4);return()=>clearInterval(e)},[]);let ee={db:v,open:S,today:n},w={db:e??Cu,save:C,entry:u,close:b},te=ju(v).filter(e=>o===0||e.kind===(o===1?`gym`:`day`));return(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(`header`,{children:(0,G.jsxs)(`div`,{className:`wrap top`,children:[(0,G.jsxs)(`button`,{className:`logo`,"aria-label":`Forma`,onClick:()=>x(0),children:[(0,G.jsx)(`svg`,{viewBox:`0 0 42 32`,children:(0,G.jsx)(`path`,{fill:`currentColor`,d:`M0 30 10 2H19L9 30ZM12 30 22 2H31L21 30ZM26 24 34 2H43L35 24Z`})}),`FORMA`]}),(0,G.jsx)(`nav`,{children:ud.map(([e,t],n)=>(0,G.jsxs)(`button`,{className:i===n?`selected`:``,onClick:()=>x(n),children:[(0,G.jsx)(t,{}),e]},e))}),(0,G.jsxs)(`div`,{className:`tools`,children:[(0,G.jsxs)(`button`,{className:`export`,"aria-label":`Экспорт`,onClick:()=>l(`export`),children:[(0,G.jsx)(_e,{}),(0,G.jsx)(`span`,{children:`Экспорт`})]}),(0,G.jsx)(`button`,{className:`icon`,"aria-label":`Настройки`,onClick:()=>l(`settings`),children:(0,G.jsx)(Re,{})})]})]})}),(0,G.jsxs)(`main`,{className:`wrap`,children:[(0,G.jsxs)(`div`,{className:`heading row`,children:[(0,G.jsxs)(`div`,{children:[(0,G.jsx)(`h1`,{children:[`Мой прогресс`,`Дневник`,`Аналитика`][i]}),_?(0,G.jsxs)(`button`,{className:`demo`,onClick:()=>l(`start`),children:[`Пример данных · Открыть свой дневник `,(0,G.jsx)(de,{})]}):(0,G.jsx)(`div`,{className:`date`,children:new Date(n+`T12:00`).toLocaleDateString(`ru-RU`,{weekday:`long`,day:`numeric`,month:`long`,year:`numeric`})})]}),(0,G.jsxs)(`button`,{className:`primary add`,"aria-label":`Добавить запись`,onClick:()=>l(`add`),children:[(0,G.jsx)(Me,{}),(0,G.jsx)(`span`,{children:`Добавить запись`})]})]}),i===0?(0,G.jsx)(Zu,{...ee}):i===2?(0,G.jsx)($u,{...ee}):(0,G.jsxs)(`section`,{className:`card log`,children:[(0,G.jsx)(`div`,{className:`tabs`,children:[`Все`,`Тренировки`,`Замеры и еда`].map((e,t)=>(0,G.jsx)(`button`,{className:o===t?`on`:``,onClick:()=>s(t),children:e},t))}),!te.length&&(0,G.jsx)(`div`,{className:`empty`,children:`Здесь пока нет записей`}),te.map(e=>(0,G.jsxs)(`button`,{className:`logrow`,onClick:()=>S(e.kind===`gym`?`gym`:`day`,e),children:[e.kind===`gym`?(0,G.jsx)(ye,{}):(0,G.jsx)(ae,{}),(0,G.jsxs)(`div`,{children:[(0,G.jsxs)(`strong`,{children:[e.kind===`gym`?`Тренировка `+e.plan:`Дневник дня`,` `,`· `,e.kind===`day`&&e.approx?`≈ `:``,e.date.split(`-`).reverse().join(`.`)]}),(0,G.jsx)(`small`,{children:e.kind===`gym`?Pu(e).sets+` подх. · `+Pu(e).reps+` повт.`:_u.filter(t=>e.values[t]!==void 0).map(t=>gu[t]+` `+W(e.values[t])+` `+vu(t)).join(` · `)}),e.note&&(0,G.jsx)(`small`,{children:e.note})]}),(0,G.jsx)(de,{})]},e.id))]}),(0,G.jsxs)(`footer`,{children:[(0,G.jsxs)(`span`,{children:[(0,G.jsx)(De,{}),`Данные хранятся на этом устройстве`]}),(0,G.jsxs)(`button`,{className:`link`,onClick:()=>l(`import`),children:[(0,G.jsx)(Je,{}),`Импорт`]})]})]}),(0,G.jsx)(`dialog`,{ref:m,onCancel:e=>{e.preventDefault(),b()},onClick:e=>{e.target===m.current&&b()},children:c&&(0,G.jsxs)(`div`,{className:`sheet`,children:[(0,G.jsxs)(`div`,{className:`row modalhead`,children:[(0,G.jsxs)(`h2`,{children:[dd[c],u?.kind===`gym`?` `+u.plan:``]}),(0,G.jsx)(`button`,{className:`icon`,"aria-label":`Закрыть`,onClick:b,children:(0,G.jsx)(Qe,{})})]}),_&&[`gym`,`day`,`food`,`export`,`settings`].includes(c)&&(0,G.jsx)(`p`,{className:`hint`,children:c===`export`?`Это пример отчёта с вымышленными данными.`:`При сохранении откроется твой дневник без демонстрационных записей.`}),c===`start`&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(`p`,{children:`Сейчас показан пример. Загрузи свои записи или начни с пустой истории.`}),(0,G.jsxs)(`button`,{className:`primary wide`,onClick:()=>l(`import`),children:[(0,G.jsx)(Je,{}),`Импортировать дневник`]}),(0,G.jsx)(`button`,{className:`soft wide`,onClick:()=>l(`settings`),children:`Начать с нуля`})]}),c===`add`&&[[`gym`,ye,`Тренировка`],[`day`,Ie,`Вес и замеры`],[`food`,Xe,`Питание и сон`],[`import`,Je,`Импорт`]].map(([e,t,n])=>(0,G.jsxs)(`button`,{className:`option`,onClick:()=>l(e),children:[(0,G.jsx)(t,{}),n,(0,G.jsx)(de,{})]},e)),c===`gym`&&(0,G.jsx)(rd,{...w}),(c===`day`||c===`food`)&&(0,G.jsx)(td,{...w,foodFirst:c===`food`}),c===`settings`&&(0,G.jsxs)(G.Fragment,{children:[(0,G.jsx)(id,{...w}),(0,G.jsx)(`hr`,{}),(0,G.jsxs)(`button`,{className:`soft wide`,onClick:()=>l(`import`),children:[(0,G.jsx)(Je,{}),`Импорт`]}),(0,G.jsx)(`p`,{children:`Дневник хранится локально. Для переноса на другой телефон сохрани JSON в разделе «Экспорт». На iPhone открой сайт в Safari и выбери «Поделиться» → «На экран Домой».`})]}),c===`export`&&(0,G.jsx)(od,{db:v}),c===`import`&&(0,G.jsx)(sd,{db:e??Cu,initial:ld,save:C})]})}),f&&(0,G.jsx)(`div`,{role:`status`,children:f})]})}var md=(0,Nl.createRoot)(document.getElementById(`root`));try{fd(),md.render((0,G.jsx)(pd,{}))}catch{md.render((0,G.jsxs)(`main`,{className:`wrap`,children:[(0,G.jsx)(`h1`,{children:`Нет доступа к дневнику`}),(0,G.jsx)(`p`,{children:`Проверь, разрешено ли хранение данных в браузере. Существующие записи не изменены.`})]}))}`serviceWorker`in navigator&&navigator.serviceWorker.register(`./sw.js`).catch(console.warn);
+Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.`)}for(let n of e.seen.entries()){let r=n[1];if(t===n[0])a(n);else{if(e.external){let r=e.external.registry.get(n[0])?.id;if(t!==n[0]&&r){a(n);continue}}(e.metadataRegistry.get(n[0])?.id||r.cycle||r.count>1&&e.reused===`ref`)&&a(n)}}e.external&&(e.sharedDefsExtractedFor=e.external)}function Xo(e){let t=e.anyOf;if(!Array.isArray(t)||t.length===0||e.type!==void 0)return;let n=[];for(let e of t){if(!e||typeof e!=`object`)return;Xo(e);let t=Object.keys(e);if(t.length!==1||t[0]!==`type`)return;let r=e.type;for(let e of Array.isArray(r)?r:[r]){if(typeof e!=`string`)return;n.includes(e)||n.push(e)}}delete e.anyOf,e.type=n.length===1?n[0]:n}var Zo=new Set([`type`,`properties`,`required`,`additionalProperties`]),Qo=[`oneOf`,`anyOf`];function $o(e){let t=e.additionalProperties;return t===void 0||t===!1||typeof t!=`object`||!t?null:Object.keys(t).length?t:null}function es(e){let t=[];for(let n of e){if(typeof n!=`object`||n.type!==`object`)return null;for(let e in n)if(!Zo.has(e))return null;t.push(n)}let n={},r=new Set;for(let e of t){for(let r in e.properties){if(Object.prototype.hasOwnProperty.call(n,r))continue;let e=[];for(let n of t){let t=n.properties?.[r]??$o(n);t!=null&&(e.some(e=>JSON.stringify(e)===JSON.stringify(t))||e.push(t))}st(n,r,e.length===1?e[0]:es(e)??{allOf:e})}for(let t of e.required??[])r.add(t)}let i={type:`object`,properties:n};if(r.size&&(i.required=[...r]),t.every(e=>e.additionalProperties===!1))i.additionalProperties=!1;else{let e=[];for(let n of t){let t=$o(n);t&&!e.some(e=>JSON.stringify(e)===JSON.stringify(t))&&e.push(t)}e.length===1?i.additionalProperties=e[0]:e.length>1&&(i.additionalProperties={allOf:e})}return i}function ts(e){let t=e.allOf;if(!Array.isArray(t)||t.length<2)return;for(let t of Zo)if(t in e)return;let n=t.filter(e=>Qo.some(t=>Array.isArray(e[t]))),r=null;if(!n.length)r=es(t);else{let e=n[0],i=Qo.find(t=>Array.isArray(e[t]));if(Object.keys(e).length!==1)return;let a=t.filter(t=>t!==e),o=e[i].map(e=>es([...a,e]));if(o.some(e=>!e))return;r={[i]:o}}r&&(delete e.allOf,Ko(e,r))}function ns(e,t){let n=e.seen.get(t);if(!n)throw Error(`Unprocessed schema. This is a bug in Zod.`);let r=t=>{let n=e.seen.get(t);if(n.ref===null)return;let i=n.def??n.schema,a={...i},o=n.ref;if(n.ref=null,o){r(o);let n=e.seen.get(o),s=n.schema;if(s.$ref&&(e.target===`draft-07`||e.target===`draft-04`||e.target===`openapi-3.0`)?(i.allOf=i.allOf??[],i.allOf.push(s)):Ko(i,s),Ko(i,a),t._zod.parent===o)for(let e in i)e!==`$ref`&&e!==`allOf`&&(e in a||delete i[e]);if(s.$ref&&n.def)for(let e in i)e!==`$ref`&&e!==`allOf`&&e in n.def&&JSON.stringify(i[e])===JSON.stringify(n.def[e])&&delete i[e]}let s=t._zod.parent;if(s&&s!==o){r(s);let t=e.seen.get(s);if(t?.schema.$ref&&(i.$ref=t.schema.$ref,t.def))for(let e in i)e!==`$ref`&&e!==`allOf`&&e in t.def&&JSON.stringify(i[e])===JSON.stringify(t.def[e])&&delete i[e]}e.override({zodSchema:t,jsonSchema:i,path:n.path??[]})};if(!e.external||e.sharedEmitDoneFor!==e.external){for(let t of[...e.seen.entries()].reverse())r(t[0]);if(e.target!==`openapi-3.0`)for(let t of e.seen.entries())Xo(t[1].def??t[1].schema);for(let t of e.deferred)t();if(e.intersections.length){let t=new Map;for(let n of e.seen.values())for(let e of[n.schema,n.def]){let n=e?.allOf;if(!Array.isArray(n))continue;let r=t.get(n);r?r.push(e):t.set(n,[e])}for(let n of e.intersections)for(let e of t.get(n)??[])ts(e)}}let i={};if(e.target===`draft-2020-12`?i.$schema=`https://json-schema.org/draft/2020-12/schema`:e.target===`draft-07`?i.$schema=`http://json-schema.org/draft-07/schema#`:e.target===`draft-04`?i.$schema=`http://json-schema.org/draft-04/schema#`:e.target,e.external?.uri){let n=e.external.registry.get(t)?.id;if(!n)throw Error("Schema is missing an `id` property");i.$id=e.external.uri(n)}Ko(i,n.defId?n.schema:n.def??n.schema);let a=e.metadataRegistry.get(t)?.id;a!==void 0&&i.id===a&&delete i.id;let o=e.external?.defs??{};if(!e.external||e.sharedEmitDoneFor!==e.external)for(let t of e.seen.entries()){let e=t[1];e.def&&e.defId&&(e.def.id===e.defId&&delete e.def.id,st(o,e.defId,e.def))}e.external&&(e.sharedEmitDoneFor=e.external),e.external||Object.keys(o).length>0&&(e.target===`draft-2020-12`?i.$defs=o:i.definitions=o);try{let n=JSON.parse(JSON.stringify(i));return Object.defineProperty(n,"~standard",{value:{...t[`~standard`],jsonSchema:{input:as(t,`input`,e.processors),output:as(t,`output`,e.processors)}},enumerable:!1,writable:!1}),n}catch{throw Error(`Error converting schema to JSON.`)}}function rs(e,t){let n=t??{seen:new Set};if(n.seen.has(e))return!1;n.seen.add(e);let r=e._zod.def;if(r.type===`transform`)return!0;if(r.type===`array`)return rs(r.element,n);if(r.type===`set`)return rs(r.valueType,n);if(r.type===`lazy`)return rs(r.getter(),n);if(r.type===`promise`||r.type===`optional`||r.type===`nonoptional`||r.type===`nullable`||r.type===`readonly`||r.type==="default"||r.type===`prefault`||r.type===`catch`)return rs(r.innerType,n);if(r.type===`intersection`)return rs(r.left,n)||rs(r.right,n);if(r.type===`record`||r.type===`map`)return rs(r.keyType,n)||rs(r.valueType,n);if(r.type===`pipe`)return e._zod.traits.has(`$ZodCodec`)?!0:rs(r.in,n)||rs(r.out,n);if(r.type===`object`){for(let e in r.shape)if(rs(r.shape[e],n))return!0;return!1}if(r.type===`union`){for(let e of r.options)if(rs(e,n))return!0;return!1}if(r.type===`tuple`){for(let e of r.items)if(rs(e,n))return!0;return!!(r.rest&&rs(r.rest,n))}return!1}var is=(e,t={})=>n=>{let r=qo({...n,processors:t});return L(e,r),Yo(r,e),ns(r,e)},as=(e,t,n={})=>r=>{let{libraryOptions:i,target:a}=r??{},o=qo({...i??{},target:a,io:t,processors:n});return L(e,o),Yo(o,e),ns(o,e)},os=(e,t,n)=>{(e[t]===void 0||n>e[t])&&(e[t]=n)},ss=(e,t,n)=>{(e[t]===void 0||n<e[t])&&(e[t]=n)},cs=(e,t)=>{os(e,`minimum`,t),ss(e,`maximum`,t)},ls=(e,t)=>{e.multipleOf??=[],e.multipleOf.includes(t)||e.multipleOf.push(t)},us=(e,t)=>{e.patterns??=new Set,e.patterns.add(t)},ds=(e,t)=>{e.mime=e.mime?e.mime.filter(e=>t.includes(e)):[...t]},fs=(e,t)=>{e.format=t,t.includes(`int`)&&(e.isInt=!0)},ps=(e,t)=>os(e,`minimum`,t.minimum),ms=(e,t)=>ss(e,`maximum`,t.maximum),hs=e=>(t,n)=>{fs(t,n.format);let[r,i]=e[n.format];os(t,`minimum`,r),ss(t,`maximum`,i)},gs={greater_than:(e,t)=>os(e,t.inclusive?`minimum`:`exclusiveMinimum`,t.value),less_than:(e,t)=>ss(e,t.inclusive?`maximum`:`exclusiveMaximum`,t.value),multiple_of:(e,t)=>ls(e,t.value),number_format:hs(Dt),bigint_format:hs(Ot),min_length:ps,max_length:ms,length_equals:(e,t)=>cs(e,t.length),min_size:ps,max_size:ms,size_equals:(e,t)=>cs(e,t.size),string_format:(e,t)=>{fs(e,t.format),t.pattern&&us(e,t.pattern),(t.format===`base64`||t.format===`base64url`)&&(e.contentEncoding=t.format),(t.local||t.precision===-1)&&(e.laxFormat=!0)},mime_type:(e,t)=>ds(e,t.mime)};function _s(e){let t={},n=e._zod.def,r=e._zod.traits.has(`$ZodCheck`)?[e,...n.checks??[]]:n.checks??[];for(let e of r)gs[e._zod.def.check]?.(t,e._zod.def);let i=e._zod.bag;i.minimum!==void 0&&os(t,`minimum`,i.minimum),i.exclusiveMinimum!==void 0&&os(t,`exclusiveMinimum`,i.exclusiveMinimum),i.maximum!==void 0&&ss(t,`maximum`,i.maximum),i.exclusiveMaximum!==void 0&&ss(t,`exclusiveMaximum`,i.exclusiveMaximum),i.multipleOf!==void 0&&ls(t,i.multipleOf),i.format!==void 0&&(t.format??=i.format,i.format.includes(`int`)&&(t.isInt=!0)),i.mime&&ds(t,i.mime);for(let e of i.patterns??[])us(t,e);return t}var vs={guid:`uuid`,url:`uri`,datetime:`date-time`,json_string:`json-string`,regex:``},ys=new Map([[wi,sr],[Ei,cr]]),bs=e=>ys.get(e)??e,xs=(e,t,n,r)=>{let i=n;i.type=`string`;let{minimum:a,maximum:o,format:s,patterns:c,contentEncoding:l,laxFormat:u}=_s(e);if(typeof a==`number`&&(i.minLength=a),typeof o==`number`&&(i.maxLength=o),s&&(i.format=vs[s]??s,i.format===``&&delete i.format,(s===`time`||u)&&delete i.format),l&&(i.contentEncoding=l),c&&c.size>0){let e=[...c].map(bs);e.length===1?i.pattern=e[0].source:e.length>1&&(i.allOf=[...e.map(e=>({...t.target===`draft-07`||t.target===`draft-04`||t.target===`openapi-3.0`?{type:`string`}:{},pattern:e.source}))])}},Ss=(e,t,n,r)=>{let i=n,{minimum:a,maximum:o,multipleOf:s,exclusiveMaximum:c,exclusiveMinimum:l,isInt:u}=_s(e);i.type=u?`integer`:`number`;let d=typeof l==`number`&&l>=(a??-1/0),f=typeof c==`number`&&c<=(o??1/0),p=t.target===`draft-04`||t.target===`openapi-3.0`;if(d?p?(i.minimum=l,i.exclusiveMinimum=!0):i.exclusiveMinimum=l:typeof a==`number`&&(i.minimum=a),f?p?(i.maximum=c,i.exclusiveMaximum=!0):i.exclusiveMaximum=c:typeof o==`number`&&(i.maximum=o),s){let n=new Set;for(let a of s)Number.isFinite(a)&&a!==0?n.add(Math.abs(a)):I(e,t,i,r,`A multipleOf divisor of ${a} cannot be represented in JSON Schema`);let[a,...o]=n;a!==void 0&&(i.multipleOf=a),o.length&&(i.allOf=[...i.allOf??[],...o.map(e=>({multipleOf:e}))])}},Cs=(e,t,n,r)=>{n.type=`boolean`},ws=(e,t,n,r)=>{n.not={}},Ts=(e,t,n,r)=>{let i=$e(e._zod.def.entries);i.length===0?n.not={}:(i.every(e=>typeof e==`number`)&&(n.type=`number`),i.every(e=>typeof e==`string`)&&(n.type=`string`),n.enum=i)},Es=(e,t,n,r)=>{let i=e._zod.def;if(i.values.length===0){n.not={};return}let a=[];for(let o of i.values)if(o===void 0){if(I(e,t,n,r,"Literal `undefined` cannot be represented in JSON Schema"))return}else if(typeof o==`bigint`){if(I(e,t,n,r,`BigInt literals cannot be represented in JSON Schema`))return;a.push(Number(o))}else a.push(o);if(a.length!==0){if(a.length===1){let e=a[0];n.type=e===null?`null`:typeof e,t.target===`draft-04`||t.target===`openapi-3.0`?n.enum=[e]:n.const=e}else a.every(e=>typeof e==`number`)&&(n.type=`number`),a.every(e=>typeof e==`string`)&&(n.type=`string`),a.every(e=>typeof e==`boolean`)&&(n.type=`boolean`),a.every(e=>e===null)&&(n.type=`null`),n.enum=a}},Ds=(e,t,n,r)=>{I(e,t,n,r,`Custom types cannot be represented in JSON Schema`)},Os=(e,t,n,r)=>{I(e,t,n,r,`Transforms cannot be represented in JSON Schema`)},ks=(e,t,n,r)=>{let i=n,a=e._zod.def,{minimum:o,maximum:s}=_s(e);typeof o==`number`&&(i.minItems=o),typeof s==`number`&&(i.maxItems=s),i.type=`array`,i.items=L(a.element,t,{...r,path:[...r.path,`items`]})};function As(e){let t=e._zod.def;return t.type===`pipe`&&t.in._zod.traits.has(`$ZodTransform`)?As(t.out):t.type===`catch`?As(t.innerType):e._zod.optin}var js=(e,t,n,r)=>{let i=n,a=e._zod.def,o=a.shape;if(Object.getOwnPropertySymbols(o).length&&I(e,t,i,r,`Symbol keys cannot be represented in JSON Schema`))return;i.type=`object`,i.properties={};for(let e in o)st(i.properties,e,L(o[e],t,{...r,path:[...r.path,`properties`,e]}));let s=[];for(let e of Object.keys(o)){let n=a.shape[e];(t.io===`input`?As(n)===void 0:n._zod.optout===void 0)&&s.push(e)}s.length>0&&(i.required=s),a.catchall?._zod.def.type===`never`?i.additionalProperties=!1:a.catchall?a.catchall&&(i.additionalProperties=L(a.catchall,t,{...r,path:[...r.path,`additionalProperties`]})):t.io===`output`&&(i.additionalProperties=!1)},Ms=(e,t,n,r)=>{let i=e._zod.def,a=i.inclusive===!1,o=i.options.map((e,n)=>L(e,t,{...r,path:[...r.path,a?`oneOf`:`anyOf`,n]}));a?n.oneOf=o:n.anyOf=o},Ns=(e,t,n,r)=>{let i=e._zod.def,a=L(i.left,t,{...r,path:[...r.path,`allOf`,0]}),o=L(i.right,t,{...r,path:[...r.path,`allOf`,1]}),s=e=>`allOf`in e&&Object.keys(e).length===1,c=[...s(a)?a.allOf:[a],...s(o)?o.allOf:[o]];n.allOf=c,t.intersections.push(c)};function Ps(e,t,n){if(t.$ref){if(n.has(t))return t;n.add(t);let r=e.get(t)?.def;if(!r)return t;let i=Ps(e,r,n);return i===r?t:i}for(let r of[`anyOf`,`oneOf`]){let i=t[r];if(!Array.isArray(i))continue;let a=i.map(t=>Ps(e,t,n));a.some((e,t)=>e!==i[t])&&(t={...t,[r]:a})}let r=Array.isArray(t.type)?t.type:[t.type],i=!r.includes(`string`)&&r.some(e=>e===`number`||e===`integer`),a=t.enum??(t.const===void 0?void 0:[t.const]);if(!i&&!a?.some(e=>typeof e==`number`))return t;let{minimum:o,maximum:s,exclusiveMinimum:c,exclusiveMaximum:l,multipleOf:u,format:d,id:f,...p}=t;return p.enum?p.enum=p.enum.map(e=>typeof e==`number`?String(e):e):typeof p.const==`number`&&(p.const=String(p.const)),i&&(p.type=`string`,a||(p.pattern=(r.includes(`number`)?yr:vr).source)),p}var Fs=new WeakMap;function Is(e){let t=new Map;for(let n of e.seen.values())n.def&&!t.has(n.schema)&&t.set(n.schema,n);let n=new Map;for(let r of Fs.get(e)??[]){let i=e.seen.get(r),a=(i?.def??i?.schema)?.propertyNames;if(!a||a===!0||n.has(a))continue;let o=Ps(t,a,new Set);o!==a&&n.set(a,o)}if(n.size)for(let t of e.seen.values())for(let e of[t.schema,t.def]){let t=e&&n.get(e.propertyNames);t&&(e.propertyNames=t)}}var Ls=(e,t,n,r)=>{let i=n,a=e._zod.def;i.type=`object`;let o=a.keyType,s=_s(o).patterns;if(a.mode===`loose`&&s&&s.size>0){let e=L(a.valueType,t,{...r,path:[...r.path,`patternProperties`,`*`]});i.patternProperties={};for(let t of s)st(i.patternProperties,bs(t).source,e)}else{if(t.target===`draft-07`||t.target===`draft-2020-12`){i.propertyNames=L(a.keyType,t,{...r,path:[...r.path,`propertyNames`]});let n=Fs.get(t);n||(n=[],Fs.set(t,n),t.deferred.push(()=>Is(t))),n.push(e)}i.additionalProperties=L(a.valueType,t,{...r,path:[...r.path,`additionalProperties`]})}let c=o._zod.values,l=t.io===`input`&&As(a.valueType)!==void 0;if(c&&!a.partial&&!l){let e=[...c].filter(e=>typeof e==`string`||typeof e==`number`);e.length>0&&(i.required=e.map(String))}},Rs=(e,t,n,r)=>{let i=e._zod.def,a=L(i.innerType,t,r),o=t.seen.get(e);t.target===`openapi-3.0`?(o.ref=i.innerType,n.nullable=!0):n.anyOf=[a,{type:`null`}]},zs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},Bs=Symbol();function Vs(e,t,n,r,i){let a=!1,o=JSON.stringify(e,(e,t)=>typeof t==`bigint`?(a=!0,null):t);return a?(I(t,n,r,i,`BigInt defaults cannot be represented in JSON Schema`),Bs):JSON.parse(o)}var Hs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o=Vs(i.defaultValue,e,t,n,r);o!==Bs&&(n.default=o)},Us=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);if(a.ref=i.innerType,t.io!==`input`)return;let o=Vs(i.defaultValue,e,t,n,r);o!==Bs&&(n._prefault=o)},Ws=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType;let o;try{o=i.catchValue(void 0)}catch{I(e,t,n,r,`Dynamic catch values are not supported in JSON Schema`);return}n.default=o},Gs=(e,t,n,r)=>{let i=e._zod.def,a=i.in._zod.traits.has(`$ZodTransform`),o=t.io===`input`?a?i.out:i.in:i.out;L(o,t,r);let s=t.seen.get(e);s.ref=o},Ks=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType,n.readOnly=!0},qs=(e,t,n,r)=>{let i=e._zod.def;L(i.innerType,t,r);let a=t.seen.get(e);a.ref=i.innerType},Js=new WeakSet([Object.prototype,Error.prototype]);function Ys(e,t,n){Object.defineProperty(e,t,{configurable:!0,enumerable:!1,get(){let e=n(this);return Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0}),e},set(e){Object.defineProperty(this,t,{value:e,configurable:!0,writable:!0})}})}var Xs=M(`ZodError`,(e,t)=>{xn.init(e,t),e.name=`ZodError`;let n=Object.getPrototypeOf(e);Js.has(n)||(Js.add(n),Ys(n,`format`,e=>t=>wn(e,t)),Ys(n,`flatten`,e=>t=>Cn(e,t)),Ys(n,`addIssue`,e=>t=>{e.issues.push(t),e.message=JSON.stringify(e.issues,tt,2)}),Ys(n,`addIssues`,e=>t=>{e.issues.push(...t),e.message=JSON.stringify(e.issues,tt,2)}),Object.defineProperty(n,"isEmpty",{configurable:!0,enumerable:!1,get(){return this.issues.length===0}}))},void 0,{Parent:Error}),Zs=En(Xs),Qs=Dn(Xs),$s=On(Xs),ec=An(Xs),tc=In(Xs),nc=Ln(Xs),rc=Rn(Xs),ic=zn(Xs),ac=Bn(Xs),oc=Vn(Xs),sc=Hn(Xs),cc=Un(Xs);function lc(){mn.localeError||hn(La())}function uc(){mn.memoizer||hn({memoizer:Pa()})}var R=M(`ZodType`,(e,t)=>(lc(),Ur.init(e,t),e.def=t,e.type=t.type,e),{check(...e){let t=this.def;return this.clone(mt(t,{checks:[...t.checks??[],...e.map(e=>typeof e==`function`?{_zod:{check:e,def:{check:`custom`},onattach:[]}}:e)]}),{parent:!0})},with(...e){return this.check(...e)},clone(e,t){return wt(this,e,t)},brand(){return this},register(e,t){return e.add(this,t),this},refine(e,t){return this.check(Al(e,t))},superRefine(e,t){return this.check(jl(e,t))},overwrite(e){return this.check(Io(e))},optional(){return pl(this)},exactOptional(){return hl(this)},nullable(){return _l(this)},nullish(){return pl(_l(this))},nonoptional(e){return Sl(this,e)},array(){return Jc(this)},or(e){return Qc([this,e])},and(e){return nl(this,e)},transform(e){return El(this,dl(e))},default(e){return yl(this,e)},prefault(e){return xl(this,e)},catch(e){return wl(this,e)},pipe(e){return El(this,e)},readonly(){return Ol(this)},describe(e){let t=this.clone();return Va.add(t,{description:e}),t},meta(...e){if(e.length===0)return Va.get(this);let t=this.clone();return Va.add(t,e[0]),t},isOptional(){return this.safeParse(void 0).success},isNullable(){return this.safeParse(null).success},apply(e,...t){return t.length===0?e(this):e(this,...t)},get"~standard"(){return Qt(this,`~standard`,{...Kr(this),jsonSchema:{input:as(this,`input`),output:as(this,`output`)}})},set"~standard"(e){Zt(this,`~standard`,e)},parse:function e(t,n){return Zs(this,t,n,{callee:e})},parseAsync:async function e(t,n){return await Qs(this,t,n,{callee:e})},safeParse(e,t){return $s(this,e,t)},async safeParseAsync(e,t){return ec(this,e,t)},get spa(){return this?.safeParseAsync},set spa(e){Zt(this,`spa`,e)},validate(e,t){return Nn(this,e,t)},validateAsync(e,t){return Fn(this,e,t)},encode:function e(t,n){return tc(this,t,n,{callee:e})},decode:function e(t,n){return nc(this,t,n,{callee:e})},encodeAsync:async function e(t,n){return await rc(this,t,n,{callee:e})},decodeAsync:async function e(t,n){return await ic(this,t,n,{callee:e})},safeEncode(e,t){return ac(this,e,t)},safeDecode(e,t){return oc(this,e,t)},async safeEncodeAsync(e,t){return sc(this,e,t)},async safeDecodeAsync(e,t){return cc(this,e,t)},toJSONSchema(e){return is(this,{})(e)},get description(){return Va.get(this)?.description},get _def(){return this._zod.def}}),dc=M(`_ZodString`,(e,t)=>{qr.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>xs(e,t,n,r)},$t({format:e=>_s(e).format??null,minLength:e=>_s(e).minimum??null,maxLength:e=>_s(e).maximum??null},{regex(...e){return this.check(Ao(...e))},includes(...e){return this.check(No(...e))},startsWith(...e){return this.check(Po(...e))},endsWith(...e){return this.check(Fo(...e))},min(...e){return this.check(Oo(...e))},max(...e){return this.check(Do(...e))},length(...e){return this.check(ko(...e))},nonempty(...e){return this.check(Oo(1,...e))},lowercase(e){return this.check(jo(e))},uppercase(e){return this.check(Mo(e))},trim(){return this.check(Ro())},normalize(...e){return this.check(Lo(...e))},toLowerCase(){return this.check(zo())},toUpperCase(){return this.check(Bo())},slugify(){return this.check(Vo())}})),fc=M(`ZodString`,(e,t)=>{qr.init(e,t),dc.init(e,t)},{email(e){return this.check(Wa(vc,e))},url(e){return this.check(Xa(xc,e))},jwt(e){return this.check(fo(Ic,e))},emoji(e){return this.check(Za(Sc,e))},guid(e){return this.check(Ga(yc,e))},uuid(e){return this.check(Ka(bc,e))},uuidv4(e){return this.check(qa(bc,e))},uuidv6(e){return this.check(Ja(bc,e))},uuidv7(e){return this.check(Ya(bc,e))},nanoid(e){return this.check(Qa(Cc,e))},cuid(e){return this.check($a(wc,e))},cuid2(e){return this.check(eo(Tc,e))},ulid(e){return this.check(to(Ec,e))},base64(e){return this.check(co(Nc,e))},base64url(e){return this.check(lo(Pc,e))},xid(e){return this.check(no(Dc,e))},ksuid(e){return this.check(ro(Oc,e))},ipv4(e){return this.check(io(kc,e))},ipv6(e){return this.check(ao(Ac,e))},cidrv4(e){return this.check(oo(jc,e))},cidrv6(e){return this.check(so(Mc,e))},e164(e){return this.check(uo(Fc,e))},datetime(e){return this.check(po(mc,e))},date(e){return this.check(mo(hc,e))},time(e){return this.check(ho(gc,e))},duration(e){return this.check(go(_c,e))}});function pc(e){return Ua(fc,e)}var z=M(`ZodStringFormat`,(e,t)=>{N.init(e,t),dc.init(e,t)}),mc=M(`ZodISODateTime`,(e,t)=>{fi.init(e,t),z.init(e,t)}),hc=M(`ZodISODate`,(e,t)=>{pi.init(e,t),z.init(e,t)}),gc=M(`ZodISOTime`,(e,t)=>{mi.init(e,t),z.init(e,t)}),_c=M(`ZodISODuration`,(e,t)=>{hi.init(e,t),z.init(e,t)}),vc=M(`ZodEmail`,(e,t)=>{Xr.init(e,t),z.init(e,t)}),yc=M(`ZodGUID`,(e,t)=>{Jr.init(e,t),z.init(e,t)}),bc=M(`ZodUUID`,(e,t)=>{Yr.init(e,t),z.init(e,t)}),xc=M(`ZodURL`,(e,t)=>{ii.init(e,t),z.init(e,t)}),Sc=M(`ZodEmoji`,(e,t)=>{ai.init(e,t),z.init(e,t)}),Cc=M(`ZodNanoID`,(e,t)=>{oi.init(e,t),z.init(e,t)}),wc=M(`ZodCUID`,(e,t)=>{si.init(e,t),z.init(e,t)}),Tc=M(`ZodCUID2`,(e,t)=>{ci.init(e,t),z.init(e,t)}),Ec=M(`ZodULID`,(e,t)=>{li.init(e,t),z.init(e,t)}),Dc=M(`ZodXID`,(e,t)=>{ui.init(e,t),z.init(e,t)}),Oc=M(`ZodKSUID`,(e,t)=>{di.init(e,t),z.init(e,t)}),kc=M(`ZodIPv4`,(e,t)=>{gi.init(e,t),z.init(e,t)}),Ac=M(`ZodIPv6`,(e,t)=>{yi.init(e,t),z.init(e,t)}),jc=M(`ZodCIDRv4`,(e,t)=>{bi.init(e,t),z.init(e,t)}),Mc=M(`ZodCIDRv6`,(e,t)=>{Si.init(e,t),z.init(e,t)}),Nc=M(`ZodBase64`,(e,t)=>{Ti.init(e,t),z.init(e,t)}),Pc=M(`ZodBase64URL`,(e,t)=>{Oi.init(e,t),z.init(e,t)}),Fc=M(`ZodE164`,(e,t)=>{ki.init(e,t),z.init(e,t)}),Ic=M(`ZodJWT`,(e,t)=>{ji.init(e,t),z.init(e,t)}),Lc=M(`ZodNumber`,(e,t)=>{Mi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ss(e,t,n,r),e.isFinite=!0},$t({minValue:e=>{let{minimum:t,exclusiveMinimum:n}=_s(e);return Math.max(t??-1/0,n??-1/0)},maxValue:e=>{let{maximum:t,exclusiveMaximum:n}=_s(e);return Math.min(t??1/0,n??1/0)},isInt:e=>{let{isInt:t,multipleOf:n}=_s(e);return!!t||!!n?.some(Number.isSafeInteger)},format:e=>_s(e).format??null},{gt(e,t){return this.check(wo(e,t))},gte(e,t){return this.check(To(e,t))},min(e,t){return this.check(To(e,t))},lt(e,t){return this.check(So(e,t))},lte(e,t){return this.check(Co(e,t))},max(e,t){return this.check(Co(e,t))},int(e){return this.check(Bc(e))},safe(e){return this.check(Bc(e))},positive(e){return this.check(wo(0,e))},nonnegative(e){return this.check(To(0,e))},negative(e){return this.check(So(0,e))},nonpositive(e){return this.check(Co(0,e))},multipleOf(e,t){return this.check(Eo(e,t))},step(e,t){return this.check(Eo(e,t))},finite(){return this}}));function Rc(e){return _o(Lc,e)}var zc=M(`ZodNumberFormat`,(e,t)=>{Ni.init(e,t),Lc.init(e,t)});function Bc(e){return vo(zc,e)}var Vc=M(`ZodBoolean`,(e,t)=>{Pi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Cs(e,t,n,r)});function Hc(e){return yo(Vc,e)}var Uc=M(`ZodUnknown`,(e,t)=>{Fi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(e,t,n)=>void 0});function Wc(){return bo(Uc)}var Gc=M(`ZodNever`,(e,t)=>{Ii.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>ws(e,t,n,r)});function Kc(e){return xo(Gc,e)}var qc=M(`ZodArray`,(e,t)=>{uc(),Bi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>ks(e,t,n,r),e.element=t.element},{min(e,t){return this.check(Oo(e,t))},nonempty(e){return this.check(Oo(1,e))},max(e,t){return this.check(Do(e,t))},length(e,t){return this.check(ko(e,t))},unwrap(){return this.element}});function Jc(e,t){return Ho(qc,e,t)}var Yc=M(`ZodObject`,(e,t)=>{uc(),Ki.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>js(e,t,n,r),an(e,`shape`,e=>e._zod.def.shape,!1)},{keyof(){return sl(Object.keys(this._zod.def.shape))},catchall(e){return this.clone(mt(this._zod.def,{catchall:e}))},passthrough(){return this.clone(mt(this._zod.def,{catchall:Wc()}))},loose(){return this.clone(mt(this._zod.def,{catchall:Wc()}))},strict(){return this.clone(mt(this._zod.def,{catchall:Kc()}))},strip(){return this.clone(mt(this._zod.def,{catchall:void 0}))},extend(e){return Mt(this,e)},safeExtend(e){return Pt(this,e)},merge(e){return Ft(this,e)},pick(e){return kt(this,e)},omit(e){return jt(this,e)},partial(...e){return It(fl,this,e[0])},exactPartial(...e){return It(ml,this,e[0],`exactPartial`)},required(...e){return Lt(B,this,e[0])}});function Xc(e,t){return new Yc({type:`object`,shape:e??{},...k(t)})}var Zc=M(`ZodUnion`,(e,t)=>{Ji.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ms(e,t,n,r),e.options=t.options});function Qc(e,t){return new Zc({type:`union`,options:e,...k(t)})}var $c=M(`ZodDiscriminatedUnion`,(e,t)=>{Zc.init(e,t),Xi.init(e,t)});function el(e,t,n){return new $c({type:`union`,options:t,discriminator:e,...k(n)})}var tl=M(`ZodIntersection`,(e,t)=>{Zi.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ns(e,t,n,r)});function nl(e,t){return new tl({type:`intersection`,left:e,right:t})}var rl=M(`ZodRecord`,(e,t)=>{uc(),ea.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ls(e,t,n,r),e.keyType=t.keyType,e.valueType=t.valueType});function il(e,t,n){return!t||!t._zod?new rl({type:`record`,keyType:pc(),valueType:e,...k(t)}):new rl({type:`record`,keyType:e,valueType:t,...k(n)})}function al(e,t,n){return new rl({type:`record`,keyType:e,valueType:t,...k(n),partial:!0})}var ol=M(`ZodEnum`,(e,t)=>{ta.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ts(e,t,n,r),e.enum=t.entries,e.options=[...e._zod.values];let n=new Set(Object.keys(t.entries));e.extract=(e,r)=>{let i={};for(let r of e)if(n.has(r))i[r]=t.entries[r];else throw Error(`Key ${r} not found in enum`);return new ol({...t,checks:[],...k(r),entries:i})},e.exclude=(e,r)=>{let i={...t.entries};for(let t of e)if(n.has(t))delete i[t];else throw Error(`Key ${t} not found in enum`);return new ol({...t,checks:[],...k(r),entries:i})}});function sl(e,t){return new ol({type:`enum`,entries:Array.isArray(e)?Object.fromEntries(e.map(e=>[e,e])):e,...k(t)})}var cl=M(`ZodLiteral`,(e,t)=>{na.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Es(e,t,n,r),e.values=new Set(t.values),Object.defineProperty(e,"value",{get(){if(t.values.length>1)throw Error("This schema contains multiple valid literal values. Use `.values` instead.");return t.values[0]}})});function ll(e,t){return new cl({type:`literal`,values:Array.isArray(e)?e:[e],...k(t)})}var ul=M(`ZodTransform`,(e,t)=>{uc(),ra.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Os(e,t,n,r),e._zod.parse=(n,r)=>{if(r.direction===`backward`)throw new pn(e.constructor.name);n.addIssue=r=>{if(typeof r==`string`)n.issues.push(Yt(r,n.value,t));else{let t=r;t.fatal&&(t.continue=!1),t.code??=`custom`,`input`in t||(t.input=n.value),t.inst??=e,n.issues.push(Yt(t))}};let i=t.transform(n.value,n);return i instanceof Promise?i.then(e=>(n.value=e,n)):(n.value=i,n)}});function dl(e){return new ul({type:`transform`,transform:e})}var fl=M(`ZodOptional`,(e,t)=>{aa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>qs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function pl(e){return new fl({type:`optional`,innerType:e})}var ml=M(`ZodExactOptional`,(e,t)=>{oa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>qs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function hl(e){return new ml({type:`optional`,innerType:e})}var gl=M(`ZodNullable`,(e,t)=>{sa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Rs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function _l(e){return new gl({type:`nullable`,innerType:e})}var vl=M(`ZodDefault`,(e,t)=>{ca.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Hs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeDefault=e.unwrap});function yl(e,t){return new vl({type:`default`,innerType:e,get defaultValue(){return typeof t==`function`?t():xt(t)}})}var bl=M(`ZodPrefault`,(e,t)=>{P.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Us(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function xl(e,t){return new bl({type:`prefault`,innerType:e,get defaultValue(){return typeof t==`function`?t():xt(t)}})}var B=M(`ZodNonOptional`,(e,t)=>{F.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>zs(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Sl(e,t){return new B({type:`nonoptional`,innerType:e,...k(t)})}var Cl=M(`ZodCatch`,(e,t)=>{fa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ws(e,t,n,r),e.unwrap=()=>e._zod.def.innerType,e.removeCatch=e.unwrap});function wl(e,t){return new Cl({type:`catch`,innerType:e,catchValue:typeof t==`function`?t:sn(t)})}var Tl=M(`ZodPipe`,(e,t)=>{pa.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Gs(e,t,n,r),e.in=t.in,e.out=t.out});function El(e,t){return new Tl({type:`pipe`,in:e,out:t})}var Dl=M(`ZodReadonly`,(e,t)=>{ha.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ks(e,t,n,r),e.unwrap=()=>e._zod.def.innerType});function Ol(e){return new Dl({type:`readonly`,innerType:e})}var kl=M(`ZodCustom`,(e,t)=>{_a.init(e,t),R.init(e,t),e._zod.processJSONSchema=(t,n,r)=>Ds(e,t,n,r)});function Al(e,t={}){return Uo(kl,e,t)}function jl(e,t){return Wo(e,t)}function Ml(e){return mo(hc,e)}var Nl=c(),Pl=Uint8Array,Fl=Uint16Array,Il=Int32Array,Ll=new Pl([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),Rl=new Pl([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),zl=new Pl([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),Bl=function(e,t){for(var n=new Fl(31),r=0;r<31;++r)n[r]=t+=1<<e[r-1];for(var i=new Il(n[30]),r=1;r<30;++r)for(var a=n[r];a<n[r+1];++a)i[a]=a-n[r]<<5|r;return{b:n,r:i}},Vl=Bl(Ll,2),Hl=Vl.b,Ul=Vl.r;Hl[28]=258,Ul[258]=28;var Wl=Bl(Rl,0),Gl=Wl.b;Wl.r;for(var Kl=new Fl(32768),ql=0;ql<32768;++ql){var Jl=(ql&43690)>>1|(ql&21845)<<1;Jl=(Jl&52428)>>2|(Jl&13107)<<2,Jl=(Jl&61680)>>4|(Jl&3855)<<4,Kl[ql]=((Jl&65280)>>8|(Jl&255)<<8)>>1}for(var Yl=(function(e,t,n){for(var r=e.length,i=0,a=new Fl(t);i<r;++i)e[i]&&++a[e[i]-1];var o=new Fl(t);for(i=1;i<t;++i)o[i]=o[i-1]+a[i-1]<<1;var s;if(n){s=new Fl(1<<t);var c=15-t;for(i=0;i<r;++i)if(e[i])for(var l=i<<4|e[i],u=t-e[i],d=o[e[i]-1]++<<u,f=d|(1<<u)-1;d<=f;++d)s[Kl[d]>>c]=l}else for(s=new Fl(r),i=0;i<r;++i)e[i]&&(s[i]=Kl[o[e[i]-1]++]>>15-e[i]);return s}),Xl=new Pl(288),ql=0;ql<144;++ql)Xl[ql]=8;for(var ql=144;ql<256;++ql)Xl[ql]=9;for(var ql=256;ql<280;++ql)Xl[ql]=7;for(var ql=280;ql<288;++ql)Xl[ql]=8;for(var Zl=new Pl(32),ql=0;ql<32;++ql)Zl[ql]=5;var Ql=Yl(Xl,9,1),$l=Yl(Zl,5,1),eu=function(e){for(var t=e[0],n=1;n<e.length;++n)e[n]>t&&(t=e[n]);return t},tu=function(e,t,n){var r=t/8|0;return(e[r]|e[r+1]<<8)>>(t&7)&n},nu=function(e,t){var n=t/8|0;return(e[n]|e[n+1]<<8|e[n+2]<<16)>>(t&7)},ru=function(e){return(e+7)/8|0},iu=function(e,t,n){return(t==null||t<0)&&(t=0),(n==null||n>e.length)&&(n=e.length),new Pl(e.subarray(t,n))},au=[`unexpected EOF`,`invalid block type`,`invalid length/literal`,`invalid distance`,`stream finished`,`no stream handler`,,`no callback`,`invalid UTF-8 data`,`invalid extra field`,`date not in range 1980-2099`,`filename too long`,`stream finishing`,`invalid zip data`,`comment too long`],ou=function(e,t,n){var r=Error(t||au[e]);if(r.code=e,Error.captureStackTrace&&Error.captureStackTrace(r,ou),!n)throw r;return r},su=function(e,t,n,r){var i=e.length,a=r?r.length:0,o=i*8,s=!n,c=t.i,l=s||c!=2,u=t.f||0,d=t.p||0,f=t.b||0,p=t.l,m=t.d,h=t.m,g=t.n;if(!i||u&&!p)return s?new Pl(0):n.subarray(0,t.b||0);s&&(n=new Pl(i*3));var _=function(e){var t=n.length;if(e>t){var r=new Pl(Math.max(t*2,e));r.set(n),n=r}};do{if(!p){u=tu(e,d,1);var v=tu(e,d+1,3);if(d+=3,!v){var y=ru(d)+4,b=e[y-4]|e[y-3]<<8,x=y+b;if(x>i){c&&ou(0);break}l&&_(f+b),n.set(e.subarray(y,Math.min(x,y+n.length-f)),f),t.b=f+=b,t.p=d=x*8,t.f=u;continue}if(v==1)p=Ql,m=$l,h=9,g=5;else if(v==2){var S=tu(e,d,31)+257,C=tu(e,d+10,15)+4,ee=S+tu(e,d+5,31)+1;d+=14;for(var w=new Pl(ee),te=new Pl(19),T=0;T<C;++T)te[zl[T]]=tu(e,d+T*3,7);d+=C*3;for(var ne=eu(te),re=(1<<ne)-1,ie=Yl(te,ne,1),T=0;T<ee;){var ae=ie[tu(e,d,re)];d+=ae&15;var y=ae>>4;if(y<16)w[T++]=y;else{var oe=0,se=0;for(y==16?(se=3+tu(e,d,3),d+=2,oe=w[T-1]):y==17?(se=3+tu(e,d,7),d+=3):y==18&&(se=11+tu(e,d,127),d+=7);se--;)w[T++]=oe}}var ce=w.subarray(0,S),le=w.subarray(S);h=eu(ce),g=eu(le),p=Yl(ce,h,1),m=Yl(le,g,1)}else ou(1);if(d>o){c&&ou(0);break}}l&&_(f+131072);for(var ue=(1<<h)-1,de=(1<<g)-1,fe=d;;fe=d){var oe=p[nu(e,d)&ue],pe=oe>>4;if(d+=oe&15,d>o){c&&ou(0);break}if(oe||ou(2),pe<256)n[f++]=pe;else if(pe==256){fe=d,p=null;break}else{var me=pe-254;if(pe>264){var T=pe-257,he=Ll[T];me=tu(e,d,(1<<he)-1)+Hl[T],d+=he}var ge=m[nu(e,d)&de],_e=ge>>4;ge||ou(3),d+=ge&15;var le=Gl[_e];if(_e>3){var he=Rl[_e];le+=nu(e,d)&(1<<he)-1,d+=he}if(d>o){c&&ou(0);break}l&&_(f+131072);var ve=f+me;if(f<le){var ye=a-le,be=Math.min(le,ve);for(ye+f<0&&ou(3);f<be;++f)n[f]=r[ye+f]}for(;f<ve;++f)n[f]=n[f-le]}}t.l=p,t.p=fe,t.b=f,t.f=u,p&&(u=1,t.m=h,t.d=m,t.n=g)}while(!u&&(l||f<n.length));return f!=n.length&&s?iu(n,0,f):n.subarray(0,f)},cu=new Pl(0);function V(e,t){return su(e,{i:2},t&&t.out,t&&t.dictionary)}var lu=typeof TextDecoder<`u`&&new TextDecoder;try{lu.decode(cu,{stream:!0})}catch{}var uu=function(e){for(var t=``,n=0;;){var r=e[n++],i=(r>127)+(r>223)+(r>239);if(n+i>e.length)return{s:t,r:iu(e,n-1)};i?i==3?(r=((r&15)<<18|(e[n++]&63)<<12|(e[n++]&63)<<6|e[n++]&63)-65536,t+=String.fromCharCode(55296|r>>10,56320|r&1023)):i&1?t+=String.fromCharCode((r&31)<<6|e[n++]&63):t+=String.fromCharCode((r&15)<<12|(e[n++]&63)<<6|e[n++]&63):t+=String.fromCharCode(r)}};function du(e,t){if(t){for(var n=``,r=0;r<e.length;r+=16384)n+=String.fromCharCode.apply(null,e.subarray(r,r+16384));return n}if(lu)return lu.decode(e);var i=uu(e),a=i.s,n=i.r;return n.length&&ou(8),a}var Wu=e((e=>{var t=Symbol.for(`react.transitional.element`);function n(e,n,r){var i=null;if(r!==void 0&&(i=``+r),n.key!==void 0&&(i=``+n.key),`key`in n)for(var a in r={},n)a!==`key`&&(r[a]=n[a]);else r=n;return n=r.ref,{$$typeof:t,type:e,key:i,ref:n===void 0?null:n,props:r}}e.Fragment=Symbol.for(`react.fragment`),e.jsx=n,e.jsxs=n})),G=e(((e,t)=>{t.exports=Wu()}))();
+{
+const modules={"react":y,"react-dom/client":Nl,"react/jsx-runtime":G,"lucide-react":{Activity:w,ArrowRight:T,ArrowUpRight:re,CalendarDays:ae,ChartNoAxesCombined:se,Check:le,ChevronRight:de,Clipboard:pe,Clock3:he,Download:_e,Dumbbell:ye,FileJson:xe,Flame:Ce,Layers:E,LayoutDashboard:Te,LockKeyhole:De,NotebookText:ke,Pencil:Ae,Plus:Me,Repeat2:Pe,Scale:Ie,Settings2:Re,Share:Be,Target:He,Trash2:We,TrendingUp:Ke,Upload:Je,Utensils:Xe,X:Qe},"fflate":{inflateSync:V,strFromU8:du},"zod":{z:{number:Rc,string:pc,iso:{date:Ml},object:Xc,literal:ll,enum:sl,boolean:Hc,partialRecord:al,array:Jc,discriminatedUnion:el,record:il}}};
+function loadModule(key){if(!modules[key])throw Error(key);return modules[key]}
+modules["./data.ts"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.dayNames = exports.loadLabel = exports.stats = exports.days = exports.gyms = exports.recent = exports.mean = exports.sum = exports.label = exports.pretty = exports.shift = exports.dateStr = exports.sign = exports.fmt = exports.empty = exports.schema = exports.unit = exports.keys = exports.metrics = exports.food = exports.measures = exports.contexts = void 0;
+exports.monday = monday;
+exports.week = week;
+exports.next = next;
+exports.checkIn = checkIn;
+exports.reminders = reminders;
+exports.template = template;
+exports.trend = trend;
+exports.strength = strength;
+exports.report = report;
+exports.decode = decode;
+const zod_1 = require("zod");
+const fflate_1 = require("fflate");
+const value = zod_1.z.number().min(0).max(100000);
+const text = zod_1.z.string().max(4000);
+exports.contexts = [
+    "Утром натощак",
+    "После тренировки",
+    "Другое",
+];
+exports.measures = {
+    weight: "Вес",
+    waist: "Талия",
+    chest: "Грудь",
+    arm: "Бицепс",
+    hips: "Бёдра",
+    shoulders: "Плечи",
+};
+exports.food = {
+    kcal: "Калории",
+    protein: "Белки",
+    fat: "Жиры",
+    carbs: "Углеводы",
+    water: "Вода",
+    sleep: "Сон",
+};
+exports.metrics = { ...exports.measures, ...exports.food };
+exports.keys = Object.keys(exports.metrics);
+const unit = (k) => k === "weight"
+    ? "кг"
+    : k === "kcal"
+        ? "ккал"
+        : k === "water"
+            ? "мл"
+            : k === "sleep"
+                ? "ч"
+                : k in exports.measures
+                    ? "см"
+                    : "г";
+exports.unit = unit;
+const base = {
+    id: zod_1.z.string().min(1).max(100),
+    date: zod_1.z.iso.date(),
+    note: text.default(""),
+};
+const daily = zod_1.z.object({
+    ...base,
+    kind: zod_1.z.literal("day"),
+    context: zod_1.z.enum(exports.contexts).default("Другое"),
+    approx: zod_1.z.boolean().optional(),
+    creatine: zod_1.z.boolean().optional(),
+    values: zod_1.z.partialRecord(zod_1.z.enum(exports.keys), value),
+});
+const exercise = zod_1.z.object({
+    name: text,
+    load: value.optional(),
+    unit: zod_1.z.enum(["кг", "пл.", "свой вес"]),
+    reps: zod_1.z.array(value.int().positive()).max(50),
+    rir: text.default(""),
+    goal: text.default(""),
+});
+const workout = zod_1.z.object({
+    ...base,
+    kind: zod_1.z.literal("gym"),
+    plan: zod_1.z.enum(["А", "Б", "Своя"]),
+    minutes: value.optional(),
+    shoulder: text.default(""),
+    items: zod_1.z.array(exercise).max(100),
+});
+const entry = zod_1.z.discriminatedUnion("kind", [daily, workout]);
+exports.schema = zod_1.z
+    .object({
+    version: zod_1.z.literal(1),
+    goal: value.positive(),
+    defaults: zod_1.z.record(zod_1.z.string(), value).optional(),
+    height: value.optional(),
+    calories: value.positive().optional(),
+    skipped: zod_1.z.array(zod_1.z.iso.date()).max(20000).optional(),
+    sentWeek: zod_1.z.iso.date().optional(),
+    remindAfter: zod_1.z.iso.date().optional(),
+    entries: zod_1.z.array(entry).max(20000),
+})
+    .refine((db) => new Set(db.entries.map((e) => e.id)).size === db.entries.length);
+exports.empty = { version: 1, goal: 80, entries: [] };
+const fmt = (n) => n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+exports.fmt = fmt;
+const sign = (n) => (n > 0 ? "+" : "") + (0, exports.fmt)(n);
+exports.sign = sign;
+const dateStr = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+exports.dateStr = dateStr;
+const shift = (date, n) => {
+    const d = new Date(date + "T12:00");
+    d.setDate(d.getDate() + n);
+    return (0, exports.dateStr)(d);
+};
+exports.shift = shift;
+const pretty = (date, full = false) => new Date(date + "T12:00")
+    .toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: full ? "long" : "short",
+})
+    .replace(".", "");
+exports.pretty = pretty;
+const label = (e) => e.kind === "day" && e.approx ? "≈ " + (0, exports.pretty)(e.date) : (0, exports.pretty)(e.date);
+exports.label = label;
+const sum = (ns) => ns.reduce((a, b) => a + b, 0);
+exports.sum = sum;
+const mean = (ns) => ns.length ? (0, exports.sum)(ns) / ns.length : undefined;
+exports.mean = mean;
+const recent = (db) => db.entries.slice().sort((a, b) => b.date.localeCompare(a.date));
+exports.recent = recent;
+const gyms = (db) => (0, exports.recent)(db).filter((e) => e.kind === "gym");
+exports.gyms = gyms;
+const days = (db) => (0, exports.recent)(db).filter((e) => e.kind === "day");
+exports.days = days;
+const stats = (w) => {
+    const all = w.items.flatMap((i) => i.reps);
+    return {
+        sets: all.length,
+        reps: (0, exports.sum)(all),
+        done: w.items.filter((i) => i.reps.length).length,
+    };
+};
+exports.stats = stats;
+const loadLabel = (i) => i.unit === "свой вес"
+    ? i.unit
+    : i.load === undefined
+        ? "—"
+        : (0, exports.fmt)(i.load) + " " + i.unit;
+exports.loadLabel = loadLabel;
+exports.dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+function monday(date) {
+    return (0, exports.shift)(date, -((new Date(date + "T12:00").getDay() + 6) % 7));
+}
+function week(db, today = (0, exports.dateStr)()) {
+    const start = monday(today);
+    const dates = exports.dayNames.map((_, i) => (0, exports.shift)(start, i));
+    const history = (0, exports.gyms)(db).filter((w) => w.date <= today && w.items.some((i) => i.reps.length));
+    const done = new Set(history.filter((w) => w.date >= start).map((w) => w.date));
+    const last = history.find((w) => w.plan !== "Своя");
+    const plan = last?.plan === "А" ? "Б" : "А";
+    const standard = [dates[1], dates[3], dates[5]];
+    const skipped = dates.filter((d) => d <= today && db.skipped?.includes(d) && !done.has(d));
+    const available = dates.filter((d) => d >= today &&
+        !skipped.includes(d) &&
+        (!history.length || d >= (0, exports.shift)(history[0].date, 2)));
+    const remaining = Math.max(0, 3 - done.size);
+    let upcoming = [];
+    let score = -1;
+    function choose(candidate, offset) {
+        const value = candidate.length * 10 +
+            candidate.filter((d) => standard.includes(d)).length;
+        if (value > score) {
+            upcoming = candidate;
+            score = value;
+        }
+        if (candidate.length === remaining)
+            return;
+        for (let i = offset; i < available.length; i++) {
+            if (!candidate.length || available[i] >= (0, exports.shift)(candidate.at(-1), 2))
+                choose([...candidate, available[i]], i + 1);
+        }
+    }
+    choose([], 0);
+    const nextDate = upcoming[0] ?? (0, exports.shift)(start, 8);
+    return {
+        start,
+        dates,
+        done,
+        skipped,
+        standard,
+        upcoming,
+        plan,
+        nextDate,
+        lastDay: history[0]?.date,
+    };
+}
+function next(db, today = (0, exports.dateStr)()) {
+    const w = week(db, today);
+    return { date: w.nextDate, plan: w.plan };
+}
+function checkIn(db, today = (0, exports.dateStr)()) {
+    const w = week(db, today);
+    const sunday = w.dates[6];
+    const ready = w.done.size >= 3 || today === sunday;
+    const previous = (0, exports.shift)(sunday, -7);
+    const hasData = (end) => db.entries.some((e) => e.date >= (0, exports.shift)(end, -6) && e.date <= end) ||
+        db.skipped?.some((d) => d >= (0, exports.shift)(end, -6) && d <= end);
+    const pending = [...(ready ? [sunday] : []), previous].find((end) => end > (db.sentWeek ?? "") && hasData(end));
+    const end = pending ?? sunday;
+    const from = (0, exports.shift)(end, -6);
+    const until = today < end ? today : end;
+    const sent = db.sentWeek === end;
+    const due = !!pending && !(db.remindAfter && db.remindAfter > today);
+    return {
+        from,
+        until,
+        end,
+        sent,
+        due,
+        pending: !!pending,
+        nextSunday: sent ? (0, exports.shift)(sunday, 7) : sunday,
+    };
+}
+function reminders(db, today = (0, exports.dateStr)()) {
+    const all = (0, exports.days)(db).filter((d) => d.date <= today && !d.approx);
+    const measurements = ["waist", "arm", "chest"].filter((k) => !all.some((d) => d.values[k] !== undefined && d.date > (0, exports.shift)(today, -14)));
+    const morning = trend(db, today).a.n;
+    return {
+        measurements,
+        morning,
+        needsWeight: morning < 3 &&
+            !all.some((d) => d.date === today &&
+                d.context === exports.contexts[0] &&
+                d.values.weight !== undefined),
+        needsFood: !all.some((d) => d.date === today && d.values.kcal !== undefined),
+    };
+}
+const plans = {
+    А: [
+        ["Бабочка", 3, "12", "пл."],
+        ["Вертикальная тяга", 3, "10", "пл."],
+        ["Горизонтальная тяга", 2, "12", "пл."],
+        ["Махи", 3, "15–20", "кг"],
+        ["EZ-штанга", 3, "10–12", "кг"],
+        ["Трицепс на блоке", 3, "12", "пл."],
+        ["Разгибание ног", 3, "12–15", "пл."],
+    ],
+    Б: [
+        ["Горизонтальная тяга", 3, "12", "пл."],
+        ["Бабочка", 3, "12", "пл."],
+        ["Вертикальная тяга", 2, "10", "пл."],
+        ["Махи", 3, "18–20", "кг"],
+        ["Обратная бабочка", 2, "12", "пл."],
+        ["Молотки", 3, "12", "кг"],
+        ["Трицепс", 3, "12", "пл."],
+        ["Сгибание ног", 2, "10–15", "пл."],
+    ],
+    Своя: [["", 3, "", "кг"]],
+};
+function template(db, p) {
+    const history = (0, exports.gyms)(db).flatMap((w) => w.items);
+    return plans[p].map(([name, count, goal, unit]) => {
+        const prev = history.find((i) => i.name === name && i.reps.length);
+        return {
+            name,
+            unit: prev?.unit ?? unit,
+            load: prev?.load ?? db.defaults?.[name],
+            reps: [],
+            goal: goal ? count + " × " + goal : "",
+            rir: "",
+        };
+    });
+}
+function trend(db, today = (0, exports.dateStr)()) {
+    const mornings = (0, exports.days)(db).filter((d) => d.context === exports.contexts[0] && d.values.weight !== undefined && !d.approx);
+    function period(end) {
+        const seen = new Map();
+        for (const d of mornings)
+            if (d.date <= end && d.date >= (0, exports.shift)(end, -6) && !seen.has(d.date))
+                seen.set(d.date, d.values.weight);
+        return { avg: (0, exports.mean)([...seen.values()]), n: seen.size };
+    }
+    const a = period(today), b = period((0, exports.shift)(today, -7));
+    return { a, b, change: a.n >= 3 && b.n >= 3 ? a.avg - b.avg : undefined };
+}
+function strength(db, w, i) {
+    const prev = (0, exports.gyms)(db)
+        .filter((x) => x.date < w.date && x.plan === w.plan)
+        .flatMap((x) => x.items)
+        .find((x) => x.name === i.name &&
+        x.unit === i.unit &&
+        x.load === i.load &&
+        x.reps.length === i.reps.length);
+    if (!prev ||
+        !i.reps.length ||
+        (i.load === undefined && i.unit !== "свой вес"))
+        return;
+    return (0, exports.sum)(i.reps) - (0, exports.sum)(prev.reps);
+}
+function report(db, from, until = (0, exports.dateStr)()) {
+    const t = trend(db, until);
+    const inRange = (date) => date <= until && (!from || date >= from);
+    const entries = (0, exports.recent)(db).filter((e) => inRange(e.date));
+    const sessions = (0, exports.gyms)(db).filter((w) => inRange(w.date));
+    const count = new Set(sessions.map((w) => w.date)).size;
+    const future = next(db);
+    const skipped = db.skipped?.filter((d) => inRange(d) && !sessions.some((w) => w.date === d)) ?? [];
+    const weekly = from === monday(until);
+    const lines = [
+        "Дневник набора массы • " + (0, exports.dateStr)(),
+        "Цель " +
+            (0, exports.fmt)(db.goal) +
+            " кг" +
+            (db.height ? " · рост " + db.height + " см" : "") +
+            (db.calories ? " · цель " + db.calories + " ккал/день" : ""),
+    ];
+    lines.push("Период — " + (from ?? "начало дневника") + " — " + until, "График — Вт, Чт, Сб. Цель — 3 дня в неделю. Записано дней с тренировками — " +
+        count +
+        (weekly ? " из 3" : "") +
+        ".", "Подходов — " +
+        (0, exports.sum)(sessions.map((w) => (0, exports.stats)(w).sets)) +
+        ", повторений — " +
+        (0, exports.sum)(sessions.map((w) => (0, exports.stats)(w).reps)) +
+        ".", "Следующая по текущему плану — " + future.plan + " (" + future.date + ").");
+    if (skipped.length)
+        lines.push("Отмеченные пропуски — " +
+            skipped.join(", ") +
+            ". Переносы учтены по факту.");
+    if (weekly && count < 3)
+        lines.push("До цели по записям не хватает дней — " +
+            (3 - count) +
+            ". Без записи посещение неизвестно.");
+    if (t.a.n)
+        lines.push("Утренний вес за 7 дней по " +
+            until +
+            " в среднем " +
+            (0, exports.fmt)(t.a.avg) +
+            " кг (" +
+            t.a.n +
+            " дн.)" +
+            (t.change !== undefined
+                ? " · к предыдущей неделе " + (0, exports.sign)(t.change) + " кг"
+                : ""));
+    for (const e of entries.reverse()) {
+        lines.push("", (e.kind === "day" && e.approx ? "≈ " : "") + e.date);
+        if (e.kind === "day") {
+            lines.push(exports.keys
+                .filter((k) => e.values[k] !== undefined)
+                .map((k) => exports.metrics[k] +
+                " " +
+                (0, exports.fmt)(e.values[k]) +
+                " " +
+                (0, exports.unit)(k) +
+                (k === "weight" ? " (" + e.context + ")" : ""))
+                .join(" · "));
+            if (e.creatine !== undefined)
+                lines.push("Креатин " + (e.creatine ? "да" : "нет"));
+        }
+        else {
+            const s = (0, exports.stats)(e);
+            lines.push("Тренировка " +
+                e.plan +
+                (e.minutes ? " · " + e.minutes + " мин" : "") +
+                " · подходов " +
+                s.sets +
+                " · повторений " +
+                s.reps);
+            for (const i of e.items)
+                lines.push("- " +
+                    i.name +
+                    " · " +
+                    (i.reps.length
+                        ? (0, exports.loadLabel)(i) +
+                            " · " +
+                            i.reps.join("/") +
+                            (i.rir ? " · запас " + i.rir : "")
+                        : "пропуск") +
+                    (i.goal ? " · цель " + i.goal : ""));
+            if (e.shoulder)
+                lines.push("Плечо — " + e.shoulder);
+        }
+        if (e.note)
+            lines.push(e.note);
+    }
+    return lines
+        .concat("", "Оцени динамику с учётом условий замеров и фактического графика. Предложи цели на следующую тренировку и план недели без удвоения нагрузки.")
+        .join("\n");
+}
+function decode(code) {
+    const raw = code.trim().split("#import=").at(-1);
+    if (raw.length > 10000)
+        throw Error();
+    const bin = atob(raw.replaceAll("-", "+").replaceAll("_", "/"));
+    return exports.schema.parse(JSON.parse((0, fflate_1.strFromU8)((0, fflate_1.inflateSync)(Uint8Array.from(bin, (c) => c.charCodeAt(0)), { out: new Uint8Array(100000) }))));
+}
+
+})(modules["./data.ts"],loadModule);
+modules["./demo.ts"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.example = example;
+const data_ts_1 = require("./data.ts");
+function example() {
+    const today = (0, data_ts_1.dateStr)();
+    const db = { version: 1, goal: 85, calories: 3000, entries: [] };
+    const weights = [
+        76.4, 76.65, 76.5, 76.94, 77, 77.35, 77.23, 77.1, 77.6, 77.72, 77.36, 77.6,
+        77.9, 77.72, 78.12, 78.25, 78.03, 77.8, 78.1, 78.26, 78.5, 78.37, 78.66,
+        78.58, 78.85, 78.62, 78.4, 78.9, 79, 79.25,
+    ];
+    weights.forEach((weight, i) => {
+        const date = (0, data_ts_1.shift)(today, i - 29);
+        db.entries.unshift({
+            id: "day" + i,
+            kind: "day",
+            date,
+            context: "Утром натощак",
+            note: "",
+            values: {
+                weight,
+                ...(i % 7 === 1
+                    ? { waist: 81 + i * 0.02, arm: 34 + i * 0.05, chest: 99 + i * 0.07 }
+                    : {}),
+                kcal: i === 29 ? 2180 : 2600 + (i % 5) * 90,
+                protein: 130 + (i % 4) * 4,
+                fat: 62 + (i % 5) * 2,
+                carbs: 250 + (i % 5) * 7,
+            },
+        });
+    });
+    for (let j = 0; j < 10; j++) {
+        const plan = j % 2 ? "Б" : "А";
+        const date = (0, data_ts_1.shift)(today, -28 + 3 * j);
+        const items = (0, data_ts_1.template)(db, plan).map((item, k) => ({
+            ...item,
+            load: [7, 9, 11, 6, 8, 12, 8, 6][k],
+            reps: Array.from({ length: Number(item.goal[0]) }, (_, m) => (k === 3 ? 15 : 9) + Math.floor(j / 3) - m + (k % 2)),
+        }));
+        db.entries.unshift({
+            kind: "gym",
+            plan,
+            date,
+            id: "gym" + j,
+            note: "",
+            minutes: 68 + (j % 4),
+            items,
+            shoulder: "",
+        });
+    }
+    return db;
+}
+
+})(modules["./demo.ts"],loadModule);
+modules["./calendar.ts"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.calendar = calendar;
+const data_ts_1 = require("./data.ts");
+function calendar(training, review, now = new Date()) {
+    const today = (0, data_ts_1.dateStr)(now);
+    const stamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Forma//Weekly plan//RU",
+        "CALSCALE:GREGORIAN",
+    ];
+    function event(id, title, time, days, rule) {
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+            throw Error("Проверь время");
+        const mondayDate = (0, data_ts_1.monday)(today);
+        const date = days
+            .map((i) => (0, data_ts_1.shift)(mondayDate, i))
+            .find((d) => new Date(d + "T" + time) >= now) ??
+            (0, data_ts_1.shift)(mondayDate, days[0] + 7);
+        lines.push("BEGIN:VEVENT", "UID:forma-" + id + "@withcodevz.github.io", "DTSTAMP:" + stamp, "DTSTART:" +
+            date.replaceAll("-", "") +
+            "T" +
+            time.replace(":", "") +
+            "00", "DURATION:PT10M", "RRULE:FREQ=WEEKLY;BYDAY=" + rule, "TRANSP:TRANSPARENT", "SUMMARY:" + title, "URL:https://withcodevz.github.io/forma-fit/", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", "DESCRIPTION:" + title, "END:VALARM", "END:VEVENT");
+    }
+    if (training)
+        event("gym", "Forma · Проверь план тренировки", training, [1, 3, 5], "TU,TH,SA");
+    if (review)
+        event("report", "Forma · Отчёт в чат за неделю", review, [6], "SU");
+    return [...lines, "END:VCALENDAR", ""].join("\r\n");
+}
+
+})(modules["./calendar.ts"],loadModule);
+modules["./Dashboard.tsx"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.WorkoutSummary = WorkoutSummary;
+exports.Home = Home;
+exports.Analytics = Analytics;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const lucide_react_1 = require("lucide-react");
+const data_ts_1 = require("./data.ts");
+const periods = [7, 30, 90, 0];
+function Graph({ db, today, open, detail = false, }) {
+    const [range, setRange] = (0, react_1.useState)(30), [active, setActive] = (0, react_1.useState)(-1), [metric, select] = (0, react_1.useState)("weight"), [morning, setMorning] = (0, react_1.useState)(false);
+    const data = (0, data_ts_1.days)(db)
+        .filter((d) => d.values[metric] !== undefined &&
+        (!range || d.date >= (0, data_ts_1.shift)(today, 1 - range)) &&
+        (!morning || metric !== "weight" || d.context === data_ts_1.contexts[0]))
+        .reverse();
+    const values = data.map((d) => d.values[metric]);
+    const last = values.at(-1), delta = last !== undefined ? last - values[0] : 0;
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const step = Math.max(metric === "kcal" ? 50 : 0.25, Math.ceil((hi - lo) * 1.16) / 4);
+    const low = Math.max(0, Math.round(((hi + lo) / 2 - step * 2) * 4) / 4);
+    const ms = (d) => Date.parse(d.date);
+    const pts = data.map((d, i) => ({
+        x: data.length === 1
+            ? 50
+            : ms(data[0]) === ms(data.at(-1))
+                ? (i * 100) / (data.length - 1)
+                : (100 * (ms(d) - ms(data[0]))) / (ms(data.at(-1)) - ms(data[0])),
+        y: 100 - ((values[i] - low) * 25) / step,
+    }));
+    const line = pts
+        .map(({ x, y }, i) => {
+        if (!i)
+            return "M" + x + " " + y;
+        const p = pts[i - 1], dx = (x - p.x) * 0.4;
+        return ("C" +
+            (p.x + dx) +
+            " " +
+            p.y +
+            " " +
+            (x - dx) +
+            " " +
+            y +
+            " " +
+            x +
+            " " +
+            y);
+    })
+        .join(" ");
+    const idx = pts[active] ? active : pts.length - 1, point = pts[idx], d = data[idx];
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "graph card", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Scale, {}), detail ? ((0, jsx_runtime_1.jsx)("select", { "aria-label": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0435\u043B\u044C", value: metric, onChange: (e) => {
+                                    select(e.target.value);
+                                    setActive(-1);
+                                }, children: data_ts_1.keys.map((k) => ((0, jsx_runtime_1.jsx)("option", { value: k, children: data_ts_1.metrics[k] }, k))) })) : ("Вес тела")] }), (0, jsx_runtime_1.jsx)("div", { className: "switch", children: periods.map((n) => ((0, jsx_runtime_1.jsx)("button", { className: n === range ? "on" : "", onClick: () => {
+                                setRange(n);
+                                setActive(-1);
+                            }, children: n ? n + "д" : "Всё" }, n))) })] }), detail && metric === "weight" && ((0, jsx_runtime_1.jsxs)("label", { className: "check", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", checked: morning, onChange: () => {
+                            setMorning(!morning);
+                            setActive(-1);
+                        } }), " ", "\u0422\u043E\u043B\u044C\u043A\u043E \u0443\u0442\u0440\u043E\u043C \u043D\u0430\u0442\u043E\u0449\u0430\u043A"] })), !d ? ((0, jsx_runtime_1.jsxs)("div", { className: "empty", children: ["\u0417\u0430 \u044D\u0442\u043E\u0442 \u043F\u0435\u0440\u0438\u043E\u0434 \u0437\u0430\u043F\u0438\u0441\u0435\u0439 \u043D\u0435\u0442", (0, jsx_runtime_1.jsxs)("button", { className: "soft", onClick: () => open("day"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Plus, {}), "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u043C\u0435\u0440"] })] })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { className: "number", children: [(0, data_ts_1.fmt)(values[idx]), (0, jsx_runtime_1.jsx)("small", { children: (0, data_ts_1.unit)(metric) }), values.length > 1 && active < 0 && ((0, jsx_runtime_1.jsxs)("span", { className: "delta " + (delta < 0 ? "minus" : ""), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.TrendingUp, {}), (0, data_ts_1.sign)(delta), " ", (0, data_ts_1.unit)(metric)] }))] }), (0, jsx_runtime_1.jsxs)("div", { className: "subtitle", children: [(0, data_ts_1.label)(d), metric === "weight" ? " · " + d.context.toLowerCase() : ""] }), (0, jsx_runtime_1.jsxs)("div", { className: "plot", tabIndex: 0, role: "slider", "aria-label": "\u0422\u043E\u0447\u043A\u0438 \u0433\u0440\u0430\u0444\u0438\u043A\u0430", "aria-valuemin": 1, "aria-valuemax": data.length, "aria-valuenow": idx + 1, "aria-valuetext": (0, data_ts_1.label)(d) + " " + (0, data_ts_1.fmt)(values[idx]), onKeyDown: (e) => {
+                            if (e.key === "ArrowLeft")
+                                setActive(Math.max(0, idx - 1));
+                            if (e.key === "ArrowRight")
+                                setActive(idx === pts.length - 1 ? -1 : idx + 1);
+                        }, onPointerLeave: () => setActive(-1), onPointerDown: pick, onPointerMove: pick, onPointerUp: (e) => {
+                            if (e.pointerType === "touch")
+                                setTimeout(() => setActive(-1), 2400);
+                        }, children: [[4, 3, 2, 1, 0].map((n) => ((0, jsx_runtime_1.jsx)("div", { className: "gridline", style: { top: (4 - n) * 25 + "%" }, children: (0, jsx_runtime_1.jsx)("span", { children: (0, data_ts_1.fmt)(low + n * step) }) }, n))), (0, jsx_runtime_1.jsxs)("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", children: [(0, jsx_runtime_1.jsx)("defs", { children: (0, jsx_runtime_1.jsxs)("linearGradient", { id: "fill", x1: "0", y1: "0", x2: "0", y2: "1", children: [(0, jsx_runtime_1.jsx)("stop", { stopColor: "#ffcc3d", stopOpacity: ".34" }), (0, jsx_runtime_1.jsx)("stop", { offset: "1", stopColor: "#ffcc3d", stopOpacity: ".01" })] }) }), pts.length > 1 && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("path", { d: line + "L100 100 L0 100Z", fill: "url(#fill)" }), (0, jsx_runtime_1.jsx)("path", { d: line, fill: "none", stroke: "#ffcf48", strokeWidth: "3", vectorEffect: "non-scaling-stroke" })] }))] }), pts.length < 12 &&
+                                pts.map((p, i) => ((0, jsx_runtime_1.jsx)("i", { className: "dot", style: { left: p.x + "%", top: p.y + "%" } }, i))), (0, jsx_runtime_1.jsx)("div", { className: "cursor", style: { left: point.x + "%", top: point.y + "%" } }), Array.from({ length: Math.min(5, data.length) }, (_, i) => Math.round((i * (data.length - 1)) /
+                                Math.max(1, Math.min(4, data.length - 1)))).map((n, i, a) => ((0, jsx_runtime_1.jsx)("span", { className: "tick", style: {
+                                    left: pts[n].x + "%",
+                                    transform: "translateX(-" +
+                                        (pts[n].x > 90 ? 88 : pts[n].x < 10 ? 15 : 50) +
+                                        "%)",
+                                }, children: i === 0 ||
+                                    i === a.length - 1 ||
+                                    (pts[n].x - pts[a[i - 1]].x > 20 && 100 - pts[n].x > 20)
+                                    ? (0, data_ts_1.label)(data[n])
+                                    : "" }, n)))] })] }))] }));
+    function pick(e) {
+        const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) * 100) / r.width;
+        setActive(pts.reduce((best, p, i) => Math.abs(x - p.x) < Math.abs(x - pts[best].x) ? i : best, 0));
+    }
+}
+function Goal({ db, open }) {
+    const w = (0, data_ts_1.days)(db)
+        .filter((d) => d.values.weight)
+        .map((d) => d.values.weight);
+    const left = db.goal - w[0], start = w.at(-1), percent = start === undefined
+        ? 0
+        : left <= 0
+            ? 100
+            : Math.max(0, Math.round((100 * (w[0] - start)) / (db.goal - start)));
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "card goal", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Target, {}), "\u0426\u0435\u043B\u044C \u00B7 ", (0, data_ts_1.fmt)(db.goal), " \u043A\u0433"] }), (0, jsx_runtime_1.jsx)("button", { "aria-label": "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u0446\u0435\u043B\u044C", className: "mini", onClick: () => open("settings"), children: (0, jsx_runtime_1.jsx)(lucide_react_1.Pencil, {}) })] }), (0, jsx_runtime_1.jsx)("div", { className: "bar", children: (0, jsx_runtime_1.jsx)("div", { style: { width: percent + "%" } }) }), (0, jsx_runtime_1.jsxs)("div", { className: "row muted", children: [(0, jsx_runtime_1.jsx)("span", { children: !start
+                            ? "Добавь первый вес"
+                            : left > 0
+                                ? "Осталось " + (0, data_ts_1.fmt)(left) + " кг"
+                                : "Цель достигнута" }), (0, jsx_runtime_1.jsxs)("strong", { children: [percent, "%"] })] })] }));
+}
+function Session({ db, open, today }) {
+    const { date, plan } = (0, data_ts_1.next)(db, today), draft = localStorage.getItem("forma.draft");
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "session", children: [(0, jsx_runtime_1.jsx)("img", { src: "./dumbbell.webp", alt: "" }), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("b", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, {}), draft
+                                ? "Черновик"
+                                : (date === today
+                                    ? "Сегодня"
+                                    : date === (0, data_ts_1.shift)(today, 1)
+                                        ? "Завтра"
+                                        : new Date(date + "T12:00").toLocaleDateString("ru", {
+                                            weekday: "short",
+                                        })) +
+                                    ", " +
+                                    (0, data_ts_1.pretty)(date, true)] }), (0, jsx_runtime_1.jsx)("h2", { children: draft ? "В процессе" : "Тренировка " + plan }), (0, jsx_runtime_1.jsx)("p", { children: draft
+                            ? "Подходы сохранены"
+                            : (0, data_ts_1.template)(db, plan).length + " упражнений" })] }), (0, jsx_runtime_1.jsxs)("button", { onClick: () => open("gym"), children: [draft ? "Продолжить" : "Начать", (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowRight, {})] })] }));
+}
+function Nutrition({ db, open, today }) {
+    const day = (0, data_ts_1.days)(db).find((d) => d.date === today &&
+        (d.values.kcal !== undefined ||
+            d.values.protein !== undefined ||
+            d.values.fat !== undefined ||
+            d.values.carbs !== undefined));
+    const v = day?.values, kcal = v?.kcal, goal = db.calories;
+    const macros = ["protein", "fat", "carbs"];
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "card nutrition", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Utensils, {}), "\u041F\u0438\u0442\u0430\u043D\u0438\u0435 \u0441\u0435\u0433\u043E\u0434\u043D\u044F"] }), (0, jsx_runtime_1.jsx)("button", { className: "mini", "aria-label": "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043F\u0438\u0442\u0430\u043D\u0438\u0435", onClick: () => open("food", day), children: day ? (0, jsx_runtime_1.jsx)(lucide_react_1.Pencil, {}) : (0, jsx_runtime_1.jsx)(lucide_react_1.Plus, {}) })] }), (0, jsx_runtime_1.jsxs)("div", { className: "meal", children: [(0, jsx_runtime_1.jsx)("div", { className: "ring", style: {
+                            background: "conic-gradient(var(--gold) " +
+                                (goal && kcal ? Math.min(100, (kcal / goal) * 100) : 0) +
+                                "%,#36373b 0)",
+                        }, children: (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Flame, {}), (0, jsx_runtime_1.jsx)("strong", { children: kcal === undefined ? "—" : (0, data_ts_1.fmt)(kcal) }), (0, jsx_runtime_1.jsxs)("small", { children: [goal ? "из " + (0, data_ts_1.fmt)(goal) + " " : "", "\u043A\u043A\u0430\u043B"] })] }) }), (0, jsx_runtime_1.jsx)("div", { children: macros.map((k) => ((0, jsx_runtime_1.jsxs)("div", { className: "macro " + k, children: [data_ts_1.metrics[k], (0, jsx_runtime_1.jsxs)("strong", { children: [v?.[k] === undefined ? "—" : (0, data_ts_1.fmt)(v[k]), " \u0433"] })] }, k))) })] }), !day && ((0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: () => open("food"), children: "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u041A\u0411\u0416\u0423" }))] }));
+}
+function WorkoutSummary({ w, db }) {
+    const s = (0, data_ts_1.stats)(w);
+    return ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("div", { className: "summary", children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Clock3, {}), w.minutes || "—", " \u043C\u0438\u043D"] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Layers, {}), s.sets, " \u043F\u043E\u0434\u0445."] }), (0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Repeat2, {}), s.reps, " \u043F\u043E\u0432\u0442."] })] }), (0, jsx_runtime_1.jsxs)("div", { className: "table", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("span", { children: "\u0423\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u0435" }), (0, jsx_runtime_1.jsx)("span", { children: "\u0412\u0435\u0441" }), (0, jsx_runtime_1.jsx)("span", { children: "\u041F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u044F" })] }), w.items.map((i, j) => {
+                        const diff = (0, data_ts_1.strength)(db, w, i);
+                        return ((0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("strong", { children: i.name }), (0, jsx_runtime_1.jsx)("span", { children: (0, data_ts_1.loadLabel)(i) }), (0, jsx_runtime_1.jsxs)("span", { children: [i.reps.join(" / ") || "Пропуск", diff !== undefined && diff !== 0 && ((0, jsx_runtime_1.jsxs)("em", { className: diff > 0 ? "positive" : "minus", children: [" ", (0, data_ts_1.sign)(diff)] }))] })] }, j));
+                    })] })] }));
+}
+function Home(p) {
+    const w = (0, data_ts_1.gyms)(p.db)[0];
+    return ((0, jsx_runtime_1.jsxs)("div", { className: "dashboard", children: [(0, jsx_runtime_1.jsx)(Graph, { ...p }), (0, jsx_runtime_1.jsxs)("aside", { children: [(0, jsx_runtime_1.jsx)(Session, { ...p }), (0, jsx_runtime_1.jsx)(Goal, { ...p })] }), (0, jsx_runtime_1.jsxs)("section", { className: "card last", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Dumbbell, {}), "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u044F\u044F \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430"] }), (0, jsx_runtime_1.jsxs)("button", { className: "link", onClick: () => p.open("log"), children: ["\u0418\u0441\u0442\u043E\u0440\u0438\u044F", (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })] }), w ? ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("button", { className: "work-title", onClick: () => p.open("gym", w), children: [(0, jsx_runtime_1.jsx)("b", { children: w.plan }), "\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 ", w.plan, (0, jsx_runtime_1.jsx)("small", { children: (0, data_ts_1.pretty)(w.date, true) }), (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] }), (0, jsx_runtime_1.jsx)(WorkoutSummary, { w: w, db: p.db })] })) : ((0, jsx_runtime_1.jsxs)("div", { className: "empty", children: ["\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0442\u0432\u043E\u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u044B", (0, jsx_runtime_1.jsx)("button", { className: "soft", onClick: () => p.open("gym"), children: "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0443" })] }))] }), (0, jsx_runtime_1.jsxs)("div", { className: "stack", children: [(0, jsx_runtime_1.jsx)(Nutrition, { ...p }), (0, jsx_runtime_1.jsx)(Analysis, { ...p, compact: true })] })] }));
+}
+function Analysis({ db, today, compact, open }) {
+    const { a, b, change } = (0, data_ts_1.trend)(db, today), all = (0, data_ts_1.days)(db), weights = all.filter((d) => d.values.weight), w = (0, data_ts_1.gyms)(db)[0];
+    const diff = weights.length > 1
+        ? weights[0].values.weight - weights.at(-1).values.weight
+        : undefined;
+    const week = all.filter((d) => d.date >= (0, data_ts_1.shift)(today, -6) && d.date <= today);
+    const kcals = (0, data_ts_1.mean)(week.flatMap((d) => d.values.kcal ?? []));
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "card insights", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Activity, {}), "\u0410\u043D\u0430\u043B\u0438\u0437 \u043F\u0440\u043E\u0433\u0440\u0435\u0441\u0441\u0430"] }), compact && ((0, jsx_runtime_1.jsx)("button", { className: "mini", "aria-label": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0443", onClick: () => open("analysis"), children: (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowUpRight, {}) }))] }), diff !== undefined && ((0, jsx_runtime_1.jsxs)("p", { children: ["\u0421 ", (0, data_ts_1.label)(weights.at(-1)), " \u0432\u0435\u0441 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0441\u044F \u043D\u0430 ", (0, jsx_runtime_1.jsxs)("b", { children: [(0, data_ts_1.sign)(diff), " \u043A\u0433"] }), ".", " ", new Set(weights.map((d) => d.context)).size > 1
+                        ? "Условия взвешиваний различаются."
+                        : ""] })), (0, jsx_runtime_1.jsxs)("p", { children: [a.n ? "Средний вес утром за 7 дней — " + (0, data_ts_1.fmt)(a.avg) + " кг. " : "", change === undefined
+                        ? "Для сравнения недель нужно по 3 утренних замера. За эту неделю " +
+                            a.n +
+                            ", за прошлую " +
+                            b.n +
+                            "."
+                        : "Изменение за неделю " + (0, data_ts_1.sign)(change) + " кг."] }), !compact && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [kcals !== undefined && ((0, jsx_runtime_1.jsxs)("p", { children: ["\u041F\u0438\u0442\u0430\u043D\u0438\u0435 \u0437\u0430 7 \u0434\u043D\u0435\u0439 \u0432 \u0441\u0440\u0435\u0434\u043D\u0435\u043C ", (0, jsx_runtime_1.jsxs)("b", { children: [(0, data_ts_1.fmt)(kcals), " \u043A\u043A\u0430\u043B"] }), " \u0432 \u0434\u0435\u043D\u044C \u0441 \u0437\u0430\u043F\u0438\u0441\u044C\u044E.", db.calories
+                                ? " Разница с целью " + (0, data_ts_1.sign)(kcals - db.calories) + " ккал."
+                                : ""] })), (0, jsx_runtime_1.jsxs)("p", { children: ["\u041D\u0430 \u044D\u0442\u043E\u0439 \u043D\u0435\u0434\u0435\u043B\u0435 \u0434\u043D\u0435\u0439 \u0441 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430\u043C\u0438", " ", (0, jsx_runtime_1.jsx)("b", { children: (0, data_ts_1.week)(db, today).done.size }), " \u0438\u0437 3 \u043F\u043E \u043F\u043B\u0430\u043D\u0443."] }), w?.shoulder && (0, jsx_runtime_1.jsxs)("p", { children: ["\u041F\u043B\u0435\u0447\u043E \u043D\u0430 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0435 \u2014 ", w.shoulder, "."] })] }))] }));
+}
+function Analytics(p) {
+    const { db } = p, w = (0, data_ts_1.gyms)(db)[0];
+    return ((0, jsx_runtime_1.jsxs)("div", { className: "dashboard", children: [(0, jsx_runtime_1.jsx)(Graph, { ...p, detail: true }), (0, jsx_runtime_1.jsx)(Analysis, { ...p }), (0, jsx_runtime_1.jsxs)("section", { className: "card", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Dumbbell, {}), "\u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u043F\u043E \u0443\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u044F\u043C"] }), (0, jsx_runtime_1.jsx)("p", { children: "\u0421\u0440\u0430\u0432\u043D\u0438\u0432\u0430\u0435\u043C \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u044F \u0432 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0435 \u043F\u0440\u0438 \u0442\u043E\u043C \u0436\u0435 \u0432\u0435\u0441\u0435 \u0438 \u0447\u0438\u0441\u043B\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u043E\u0432." }), w ? ((0, jsx_runtime_1.jsx)(WorkoutSummary, { w: w, db: db })) : ((0, jsx_runtime_1.jsx)("p", { children: "\u0414\u043E\u0431\u0430\u0432\u044C \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F." })), (0, jsx_runtime_1.jsx)("p", { children: "\u0415\u0441\u043B\u0438 \u0441\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F \u043F\u043E\u043A\u0430 \u043D\u0435\u0442, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0438." })] }), (0, jsx_runtime_1.jsxs)("section", { className: "card", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Scale, {}), "\u0417\u0430\u043C\u0435\u0440\u044B"] }), Object.keys(data_ts_1.measures).map((k) => {
+                        const vals = (0, data_ts_1.days)(db).flatMap((d) => d.values[k] ?? []);
+                        return ((0, jsx_runtime_1.jsxs)("div", { className: "row measure", children: [data_ts_1.metrics[k], (0, jsx_runtime_1.jsxs)("b", { children: [vals.length ? (0, data_ts_1.fmt)(vals[0]) + " " + (0, data_ts_1.unit)(k) : "—", " ", vals.length > 1
+                                            ? " (" + (0, data_ts_1.sign)(vals[0] - vals.at(-1)) + ")"
+                                            : ""] })] }, k));
+                    }), (0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: () => p.open("day"), children: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u043C\u0435\u0440\u044B" })] })] }));
+}
+
+})(modules["./Dashboard.tsx"],loadModule);
+modules["./Forms.tsx"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.draftKey = void 0;
+exports.Daily = Daily;
+exports.Gym = Gym;
+exports.Settings = Settings;
+exports.Export = Export;
+exports.ImportData = ImportData;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const lucide_react_1 = require("lucide-react");
+const data_ts_1 = require("./data.ts");
+exports.draftKey = "forma.draft";
+const parse = (s) => s.trim() ? Number(s.replace(",", ".")) : undefined;
+const id = () => crypto.randomUUID();
+function Numeric({ name, value, required = false, placeholder = "", min = 0, }) {
+    return ((0, jsx_runtime_1.jsx)("input", { name: name, type: "text", inputMode: "decimal", required: required, pattern: "[0-9]{1,5}([.,][0-9]{1,2})?", defaultValue: value, placeholder: placeholder || "—", onChange: (e) => {
+            e.target.setCustomValidity((parse(e.target.value) ?? min) < min ? "Минимум " + min : "");
+        } }));
+}
+function DateField({ date, onChange, }) {
+    return ((0, jsx_runtime_1.jsxs)("label", { children: ["\u0414\u0430\u0442\u0430", (0, jsx_runtime_1.jsx)("input", { type: "date", required: true, max: (0, data_ts_1.dateStr)(), name: "date", defaultValue: date ?? (0, data_ts_1.dateStr)(), onChange: (e) => onChange?.(e.target.value) })] }));
+}
+function Actions({ entry, save, db }) {
+    return ((0, jsx_runtime_1.jsxs)("div", { className: "actions", children: [(0, jsx_runtime_1.jsxs)("button", { className: "primary", type: "submit", children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Check, {}), "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C"] }), entry && ((0, jsx_runtime_1.jsx)("button", { type: "button", className: "danger", "aria-label": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C", onClick: () => {
+                    if (confirm("Удалить эту запись?"))
+                        save({
+                            ...db,
+                            entries: db.entries.filter((e) => e.id !== entry.id),
+                        });
+                }, children: (0, jsx_runtime_1.jsx)(lucide_react_1.Trash2, {}) }))] }));
+}
+function Daily(p) {
+    const old = p.entry;
+    const [date, setDate] = (0, react_1.useState)(old?.date ?? (0, data_ts_1.dateStr)());
+    const existing = (0, data_ts_1.days)(p.db).find((d) => d.date === date);
+    const day = old ?? existing;
+    const group = (m) => ((0, jsx_runtime_1.jsxs)("fieldset", { children: [(0, jsx_runtime_1.jsx)("legend", { children: m === data_ts_1.food ? "Питание и сон" : "Тело" }), (0, jsx_runtime_1.jsx)("div", { className: "fields", children: Object.keys(m).map((k) => ((0, jsx_runtime_1.jsxs)("label", { children: [data_ts_1.metrics[k], ", ", (0, data_ts_1.unit)(k), (0, jsx_runtime_1.jsx)(Numeric, { name: k, value: day?.values[k], min: k in data_ts_1.measures ? 0.01 : 0 })] }, k))) }), m === data_ts_1.measures ? ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("label", { children: ["\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0432\u0437\u0432\u0435\u0448\u0438\u0432\u0430\u043D\u0438\u044F", (0, jsx_runtime_1.jsx)("select", { name: "context", defaultValue: day?.context ?? data_ts_1.contexts[0], children: data_ts_1.contexts.map((c) => ((0, jsx_runtime_1.jsx)("option", { children: c }, c))) })] }), (0, jsx_runtime_1.jsxs)("label", { className: "check", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", name: "approx", defaultChecked: day?.approx }), " ", "\u041F\u0440\u0438\u043C\u0435\u0440\u043D\u0430\u044F \u0434\u0430\u0442\u0430"] })] })) : ((0, jsx_runtime_1.jsxs)("label", { children: ["\u041A\u0440\u0435\u0430\u0442\u0438\u043D", (0, jsx_runtime_1.jsxs)("select", { name: "creatine", defaultValue: day?.creatine === undefined ? "" : String(day.creatine), children: [(0, jsx_runtime_1.jsx)("option", { value: "", children: "\u041D\u0435 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E" }), (0, jsx_runtime_1.jsx)("option", { value: "true", children: "\u041F\u0440\u0438\u043D\u0438\u043C\u0430\u043B" }), (0, jsx_runtime_1.jsx)("option", { value: "false", children: "\u041F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u043B" })] })] }))] }));
+    return ((0, jsx_runtime_1.jsxs)("form", { onSubmit: (e) => {
+            e.preventDefault();
+            if (old && existing && old.id !== existing.id)
+                return alert("За эту дату уже есть запись. Открой её в дневнике.");
+            const f = new FormData(e.currentTarget), values = {};
+            for (const k of Object.keys(data_ts_1.metrics)) {
+                const n = parse(String(f.get(k)));
+                if (n !== undefined)
+                    values[k] = n;
+            }
+            const note = String(f.get("note")).trim();
+            if (!Object.keys(values).length && !note && !f.get("creatine"))
+                return alert("Добавь хотя бы один показатель или заметку.");
+            const item = {
+                id: day?.id ?? id(),
+                date,
+                values,
+                kind: "day",
+                note,
+                context: f.get("context"),
+                approx: f.has("approx"),
+                creatine: f.get("creatine")
+                    ? f.get("creatine") === "true"
+                    : undefined,
+            };
+            p.save({
+                ...p.db,
+                entries: [item, ...p.db.entries.filter((e) => e.id !== day?.id)],
+            });
+        }, children: [(0, jsx_runtime_1.jsx)(DateField, { date: date, onChange: setDate }), (0, jsx_runtime_1.jsxs)("div", { children: [!old && existing && ((0, jsx_runtime_1.jsx)("p", { children: "\u0417\u0430 \u044D\u0442\u043E\u0442 \u0434\u0435\u043D\u044C \u0443\u0436\u0435 \u0435\u0441\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C. \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0434\u043E\u043F\u043E\u043B\u043D\u044F\u0442 \u0435\u0451." })), group(p.foodFirst ? data_ts_1.food : data_ts_1.measures), group(p.foodFirst ? data_ts_1.measures : data_ts_1.food), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0417\u0430\u043C\u0435\u0442\u043A\u0438", (0, jsx_runtime_1.jsx)("textarea", { name: "note", maxLength: 4000, defaultValue: day?.note, placeholder: "\u0421\u0430\u043C\u043E\u0447\u0443\u0432\u0441\u0442\u0432\u0438\u0435, \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0444\u043E\u0440\u043C\u044B, \u043F\u0438\u0442\u0430\u043D\u0438\u0435\u2026" })] }), (0, jsx_runtime_1.jsx)(Actions, { ...p, entry: day })] }, day?.id ?? "new")] }));
+}
+const toRow = (i) => ({
+    name: i.name,
+    unit: i.unit,
+    weight: i.load?.toString() ?? "",
+    sets: i.reps.length
+        ? i.reps.map(String)
+        : Array(Number(i.goal[0]) || 3).fill(""),
+    goal: i.goal,
+    rir: i.rir,
+    key: id(),
+});
+function Gym(p) {
+    const old = p.entry;
+    const fresh = (plan) => ({
+        plan,
+        date: (0, data_ts_1.dateStr)(),
+        minutes: "",
+        shoulder: "",
+        note: "",
+        rows: (0, data_ts_1.template)(p.db, plan).map(toRow),
+    });
+    const [d, set] = (0, react_1.useState)(() => {
+        if (old)
+            return {
+                ...fresh(old.plan),
+                date: old.date,
+                minutes: String(old.minutes ?? ""),
+                shoulder: old.shoulder,
+                note: old.note,
+                rows: old.items.map(toRow),
+            };
+        const s = localStorage.getItem(exports.draftKey);
+        return s
+            ? JSON.parse(s)
+            : fresh((0, data_ts_1.next)(p.db).plan);
+    });
+    (0, react_1.useEffect)(() => {
+        if (!old)
+            try {
+                localStorage.setItem(exports.draftKey, JSON.stringify(d));
+            }
+            catch {
+                alert("Не удалось сохранить черновик. Проверь память устройства.");
+            }
+    }, [d]);
+    const update = (key, change) => set({
+        ...d,
+        rows: d.rows.map((row) => key === row.key ? { ...row, ...change } : row),
+    });
+    function submit(e) {
+        e.preventDefault();
+        const items = d.rows
+            .filter((r) => r.name.trim() || r.sets.some(Boolean))
+            .map((r) => ({
+            name: r.name.trim(),
+            unit: r.unit,
+            load: r.unit === "свой вес" ? undefined : parse(r.weight),
+            reps: r.sets.filter(Boolean).map(Number),
+            goal: r.goal,
+            rir: r.rir,
+        }));
+        if (!items.some((i) => i.reps.length))
+            return alert("Заполни повторения хотя бы в одном подходе.");
+        if (items.some((i) => !i.name))
+            return alert("Укажи название упражнения.");
+        const w = {
+            id: old?.id ?? id(),
+            kind: "gym",
+            date: d.date,
+            plan: d.plan,
+            note: d.note,
+            minutes: parse(d.minutes),
+            shoulder: d.shoulder,
+            items,
+        };
+        p.save({
+            ...p.db,
+            skipped: p.db.skipped?.filter((d) => d !== w.date),
+            entries: [w, ...p.db.entries.filter((e) => e.id !== w.id)],
+        });
+    }
+    return ((0, jsx_runtime_1.jsxs)("form", { onSubmit: submit, children: [!old && ((0, jsx_runtime_1.jsx)("div", { className: "tabs", children: ["А", "Б", "Своя"].map((x) => ((0, jsx_runtime_1.jsx)("button", { type: "button", className: d.plan === x ? "on" : "", onClick: () => {
+                        if (d.plan !== x &&
+                            confirm("Загрузить другой шаблон? Текущие упражнения заменятся."))
+                            set({ ...d, plan: x, rows: fresh(x).rows });
+                    }, children: x === "Своя" ? x : "План " + x }, x))) })), (0, jsx_runtime_1.jsxs)("div", { className: "fields", children: [(0, jsx_runtime_1.jsx)(DateField, { date: d.date, onChange: (date) => set({ ...d, date }) }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0412\u0440\u0435\u043C\u044F, \u043C\u0438\u043D", (0, jsx_runtime_1.jsx)("input", { type: "text", inputMode: "numeric", pattern: "[1-9][0-9]{0,2}", placeholder: "\u2014", value: d.minutes, onChange: (e) => set({ ...d, minutes: e.target.value }) })] })] }), (0, jsx_runtime_1.jsxs)("p", { children: ["\u041A\u0430\u0436\u0434\u043E\u0435 \u043F\u043E\u043B\u0435 \u2014 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u044F \u0437\u0430 \u043F\u043E\u0434\u0445\u043E\u0434. \u041F\u0443\u0441\u0442\u044B\u0435 \u043F\u043E\u043B\u044F \u043D\u0435 \u0441\u0447\u0438\u0442\u0430\u044E\u0442\u0441\u044F.", " ", !old && "Черновик сохраняется автоматически."] }), d.rows.map((r) => {
+                const prev = (0, data_ts_1.gyms)(p.db)
+                    .filter((w) => w.date <= d.date && w.id !== old?.id && w.plan === d.plan)
+                    .flatMap((w) => w.items)
+                    .find((i) => i.name === r.name && i.reps.length);
+                return ((0, jsx_runtime_1.jsxs)("div", { className: "exercise", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsx)("input", { "aria-label": "\u0423\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u0435", className: "exname", placeholder: "\u0423\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u0435", value: r.name, maxLength: 100, onChange: (e) => update(r.key, { name: e.target.value }) }), (0, jsx_runtime_1.jsx)("button", { type: "button", "aria-label": "\u0423\u0431\u0440\u0430\u0442\u044C \u0443\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u0435", className: "mini", onClick: () => {
+                                        if (!r.sets.some(Boolean) || confirm("Убрать упражнение?"))
+                                            set({ ...d, rows: d.rows.filter((i) => i !== r) });
+                                    }, children: (0, jsx_runtime_1.jsx)(lucide_react_1.Trash2, {}) })] }), r.goal && (0, jsx_runtime_1.jsxs)("small", { children: ["\u0426\u0435\u043B\u044C ", r.goal] }), prev && ((0, jsx_runtime_1.jsxs)("small", { children: [" ", "\u00B7 \u0411\u044B\u043B\u043E ", (0, data_ts_1.loadLabel)(prev), " \u00D7 ", prev.reps.join("/")] })), (0, jsx_runtime_1.jsxs)("div", { className: "inputs", children: [(0, jsx_runtime_1.jsx)("input", { disabled: r.unit === "свой вес", "aria-label": "Вес " + r.name, inputMode: "decimal", pattern: "[0-9]{1,4}([.,][0-9]{1,2})?", placeholder: "\u0412\u0435\u0441", value: r.unit === "свой вес" ? "" : r.weight, onChange: (e) => update(r.key, { weight: e.target.value }) }), (0, jsx_runtime_1.jsxs)("select", { "aria-label": "\u0415\u0434\u0438\u043D\u0438\u0446\u0430", value: r.unit, onChange: (e) => update(r.key, { unit: e.target.value }), children: [(0, jsx_runtime_1.jsx)("option", { children: "\u043A\u0433" }), (0, jsx_runtime_1.jsx)("option", { children: "\u043F\u043B." }), (0, jsx_runtime_1.jsx)("option", { children: "\u0441\u0432\u043E\u0439 \u0432\u0435\u0441" })] }), (0, jsx_runtime_1.jsx)("input", { "aria-label": "\u0417\u0430\u043F\u0430\u0441 \u043F\u043E\u0432\u0442\u043E\u0440\u0435\u043D\u0438\u0439", maxLength: 50, placeholder: "\u0417\u0430\u043F\u0430\u0441", value: r.rir, onChange: (e) => update(r.key, { rir: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("div", { className: "sets", children: [r.sets.map((v, i) => ((0, jsx_runtime_1.jsx)("input", { inputMode: "numeric", pattern: "[1-9][0-9]{0,2}", "aria-label": r.name + " подход " + (i + 1), placeholder: "П" + (i + 1), value: v, onChange: (e) => update(r.key, {
+                                        sets: r.sets.map((a, j) => i === j ? e.target.value : a),
+                                    }) }, i))), r.sets.length < 50 && ((0, jsx_runtime_1.jsx)("button", { type: "button", className: "soft", "aria-label": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043F\u043E\u0434\u0445\u043E\u0434", onClick: () => update(r.key, { sets: [...r.sets, ""] }), children: (0, jsx_runtime_1.jsx)(lucide_react_1.Plus, {}) }))] })] }, r.key));
+            }), (0, jsx_runtime_1.jsxs)("button", { className: "soft wide", type: "button", onClick: () => set({ ...d, rows: [...d.rows, toRow((0, data_ts_1.template)(p.db, "Своя")[0])] }), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Plus, {}), "\u0423\u043F\u0440\u0430\u0436\u043D\u0435\u043D\u0438\u0435"] }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u041A\u0430\u043A \u043F\u043B\u0435\u0447\u043E?", (0, jsx_runtime_1.jsx)("input", { value: d.shoulder, maxLength: 250, placeholder: "\u041E\u0449\u0443\u0449\u0435\u043D\u0438\u044F \u043D\u0430 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0435", onChange: (e) => set({ ...d, shoulder: e.target.value }) })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0417\u0430\u043C\u0435\u0442\u043A\u0438", (0, jsx_runtime_1.jsx)("textarea", { value: d.note, maxLength: 4000, onChange: (e) => set({ ...d, note: e.target.value }) })] }), !old && ((0, jsx_runtime_1.jsx)("button", { className: "link", type: "button", onClick: () => {
+                    if (confirm("Удалить черновик?")) {
+                        localStorage.removeItem(exports.draftKey);
+                        p.close();
+                    }
+                }, children: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A" })), (0, jsx_runtime_1.jsx)(Actions, { ...p })] }));
+}
+function Settings(p) {
+    return ((0, jsx_runtime_1.jsxs)("form", { onSubmit: (e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            p.save({
+                ...p.db,
+                goal: parse(String(f.get("goal"))),
+                height: parse(String(f.get("height"))),
+                calories: parse(String(f.get("calories"))),
+            });
+        }, children: [(0, jsx_runtime_1.jsxs)("label", { children: ["\u0426\u0435\u043B\u0435\u0432\u043E\u0439 \u0432\u0435\u0441, \u043A\u0433", (0, jsx_runtime_1.jsx)(Numeric, { name: "goal", required: true, min: 1, value: p.db.goal })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0420\u043E\u0441\u0442, \u0441\u043C", (0, jsx_runtime_1.jsx)(Numeric, { name: "height", min: 1, value: p.db.height })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0426\u0435\u043B\u044C \u043D\u0430 \u0434\u0435\u043D\u044C, \u043A\u043A\u0430\u043B", (0, jsx_runtime_1.jsx)(Numeric, { name: "calories", min: 1, value: p.db.calories })] }), (0, jsx_runtime_1.jsx)("p", { children: "\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0438 \u043F\u043E \u0432\u0442\u043E\u0440\u043D\u0438\u043A\u0430\u043C, \u0447\u0435\u0442\u0432\u0435\u0440\u0433\u0430\u043C \u0438 \u0441\u0443\u0431\u0431\u043E\u0442\u0430\u043C. \u041F\u043B\u0430\u043D\u044B \u0410 \u0438 \u0411 \u0447\u0435\u0440\u0435\u0434\u0443\u044E\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u0437\u0430\u043D\u044F\u0442\u0438\u044F. \u0421\u0432\u043E\u044F \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 \u0438\u0434\u0451\u0442 \u0432 \u0437\u0430\u0447\u0451\u0442 \u043D\u0435\u0434\u0435\u043B\u0438, \u043E\u0447\u0435\u0440\u0435\u0434\u044C \u0410 \u0438 \u0411 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F. \u0422\u0440\u0438 \u0440\u0430\u0437\u043D\u044B\u0445 \u0434\u043D\u044F \u0441 \u043F\u043E\u043D\u0435\u0434\u0435\u043B\u044C\u043D\u0438\u043A\u0430 \u043F\u043E \u0432\u043E\u0441\u043A\u0440\u0435\u0441\u0435\u043D\u044C\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u043D\u0435\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u043B\u0430\u043D." }), (0, jsx_runtime_1.jsx)(Actions, { ...p })] }));
+}
+function download(text, name) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], {
+        type: name.endsWith(".json")
+            ? "application/json"
+            : "text/plain;charset=utf-8",
+    }));
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+function Export({ db, weekly, save, today, }) {
+    const [period, set] = (0, react_1.useState)(weekly ? -1 : 0), [copied, copy] = (0, react_1.useState)(false);
+    const review = (0, data_ts_1.checkIn)(db, today);
+    const from = period === -1 ? review.from : period ? (0, data_ts_1.shift)(today, 1 - period) : undefined;
+    const until = period === -1 ? review.until : today;
+    const body = (0, data_ts_1.report)(db, from, until);
+    const hasData = db.entries.some((e) => e.date >= review.from && e.date <= review.until) ||
+        db.skipped?.some((d) => d >= review.from && d <= review.until);
+    return ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsxs)("label", { children: ["\u041F\u0435\u0440\u0438\u043E\u0434 \u043E\u0442\u0447\u0451\u0442\u0430", (0, jsx_runtime_1.jsxs)("select", { value: period, onChange: (e) => {
+                            set(Number(e.target.value));
+                            copy(false);
+                        }, children: [(0, jsx_runtime_1.jsxs)("option", { value: "-1", children: ["\u041D\u0435\u0434\u0435\u043B\u044F \u00B7 ", (0, data_ts_1.pretty)(review.from), " \u2013 ", (0, data_ts_1.pretty)(review.until)] }), (0, jsx_runtime_1.jsx)("option", { value: "0", children: "\u0412\u0441\u0451 \u0432\u0440\u0435\u043C\u044F" }), (0, jsx_runtime_1.jsx)("option", { value: "7", children: "7 \u0434\u043D\u0435\u0439" }), (0, jsx_runtime_1.jsx)("option", { value: "30", children: "30 \u0434\u043D\u0435\u0439" })] })] }), period === -1 && ((0, jsx_runtime_1.jsx)("p", { children: "\u041F\u0440\u043E\u0432\u0435\u0440\u044C \u0442\u0435\u043A\u0441\u0442, \u0441\u043A\u043E\u043F\u0438\u0440\u0443\u0439 \u0438 \u0432\u0441\u0442\u0430\u0432\u044C \u0435\u0433\u043E \u0432 \u0441\u0432\u043E\u0439 \u0447\u0430\u0442 \u043F\u043E \u043D\u0430\u0431\u043E\u0440\u0443 \u043C\u0430\u0441\u0441\u044B. \u0417\u0430\u043C\u0435\u0442\u043A\u0438 \u0442\u043E\u0436\u0435 \u043F\u043E\u043F\u0430\u0434\u0443\u0442 \u0432 \u043E\u0442\u0447\u0451\u0442. \u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0439 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043D\u0435\u0442." })), (0, jsx_runtime_1.jsx)("textarea", { className: "report", "aria-label": "\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0447\u0430\u0442\u0430", value: body, readOnly: true, onFocus: (e) => e.target.select() }), (0, jsx_runtime_1.jsxs)("button", { className: "primary wide", onClick: async () => {
+                    try {
+                        await navigator.clipboard.writeText(body);
+                        copy(true);
+                    }
+                    catch {
+                        alert("Выдели текст отчёта и скопируй вручную.");
+                    }
+                }, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Clipboard, {}), copied ? "Скопировано" : "Скопировать для чата"] }), (0, jsx_runtime_1.jsxs)("div", { className: "flex", children: [(0, jsx_runtime_1.jsxs)("button", { className: "soft", onClick: () => download(body, "forma-" + (0, data_ts_1.dateStr)() + ".txt"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Download, {}), "\u0421\u043A\u0430\u0447\u0430\u0442\u044C TXT"] }), typeof navigator.share === "function" && ((0, jsx_runtime_1.jsxs)("button", { className: "soft", onClick: () => navigator.share({ text: body }).catch(() => { }), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Share, {}), "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F"] }))] }), period === -1 && save && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [review.sent ? ((0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: () => save({ ...db, sentWeek: undefined, remindAfter: undefined }), children: "\u0421\u043D\u044F\u0442\u044C \u043E\u0442\u043C\u0435\u0442\u043A\u0443 \u043E\u0431 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435" })) : ((0, jsx_runtime_1.jsxs)("button", { className: "soft wide", disabled: !hasData, onClick: () => save({ ...db, sentWeek: review.end, remindAfter: undefined }), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Check, {}), "\u042F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u043B \u043E\u0442\u0447\u0451\u0442"] })), review.due && ((0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: () => save({ ...db, remindAfter: (0, data_ts_1.shift)(today, 1) }), children: "\u041D\u0430\u043F\u043E\u043C\u043D\u0438\u0442\u044C \u0437\u0430\u0432\u0442\u0440\u0430" })), (0, jsx_runtime_1.jsxs)("p", { children: ["\u041D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u0435 \u043F\u043E\u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0442\u0440\u0451\u0445 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043E\u0447\u043D\u044B\u0445 \u0434\u043D\u0435\u0439 \u0438\u043B\u0438 \u0432 \u0432\u043E\u0441\u043A\u0440\u0435\u0441\u0435\u043D\u044C\u0435. \u041E\u0442\u043C\u0435\u0442\u043A\u0430 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043D\u0435\u0434\u0435\u043B\u044E \u043F\u043E ", (0, data_ts_1.pretty)(review.end, true), " ", "\u0432\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u043E."] })] })), (0, jsx_runtime_1.jsx)("hr", {}), (0, jsx_runtime_1.jsx)("h2", { children: "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u043A\u043E\u043F\u0438\u044F" }), (0, jsx_runtime_1.jsx)("p", { children: "\u041F\u043E\u043B\u043D\u044B\u0439 \u0434\u043D\u0435\u0432\u043D\u0438\u043A \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0432 JSON. \u0424\u0430\u0439\u043B \u0441\u043E\u0434\u0435\u0440\u0436\u0438\u0442 \u043B\u0438\u0447\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435. \u0425\u0440\u0430\u043D\u0438 \u0435\u0433\u043E \u0432 \u043D\u0430\u0434\u0451\u0436\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435." }), (0, jsx_runtime_1.jsxs)("button", { className: "soft wide", onClick: () => download(JSON.stringify(db, null, 2), "forma-" + (0, data_ts_1.dateStr)() + ".json"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.FileJson, {}), "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C JSON"] })] }));
+}
+function ImportData({ initial, save, db, }) {
+    const [code, setCode] = (0, react_1.useState)(initial);
+    const [error, setError] = (0, react_1.useState)("");
+    function load(raw) {
+        try {
+            const data = raw.trim().startsWith("{")
+                ? data_ts_1.schema.parse(JSON.parse(raw))
+                : (0, data_ts_1.decode)(raw);
+            if (confirm("Записей для импорта — " +
+                data.entries.length +
+                ". " +
+                (db.entries.length
+                    ? "Заменить текущие данные? Сохрани копию перед заменой."
+                    : "Загрузить дневник?")))
+                save(data);
+        }
+        catch {
+            setError("Не удалось прочитать дневник. Проверь файл или вставь полную ссылку.");
+        }
+    }
+    return ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("p", { children: "\u041D\u0430 iPhone \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C \u0441\u0430\u0439\u0442 \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \u00AB\u0414\u043E\u043C\u043E\u0439\u00BB \u0447\u0435\u0440\u0435\u0437 \u043C\u0435\u043D\u044E \u00AB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\u00BB \u0432 Safari. \u041E\u0442\u043A\u0440\u043E\u0439 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438 \u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u0443\u0439 \u0437\u0430\u043F\u0438\u0441\u0438 \u0442\u0430\u043C." }), (0, jsx_runtime_1.jsxs)("label", { className: "soft wide", children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Upload, {}), "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u0430\u0439\u043B JSON", (0, jsx_runtime_1.jsx)("input", { type: "file", accept: ".json,application/json", hidden: true, onChange: async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file)
+                                load(await file.text());
+                        } })] }), (0, jsx_runtime_1.jsxs)("label", { children: ["\u0418\u043B\u0438 \u0432\u0441\u0442\u0430\u0432\u044C \u043B\u0438\u0447\u043D\u0443\u044E \u0441\u0441\u044B\u043B\u043A\u0443 \u0441 QR-\u043A\u043E\u0434\u0430", (0, jsx_runtime_1.jsx)("textarea", { value: code, onChange: (e) => setCode(e.target.value), placeholder: "https://\u2026" })] }), error && (0, jsx_runtime_1.jsx)("p", { role: "alert", children: error }), initial && ((0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: async () => {
+                    try {
+                        await navigator.clipboard.writeText(initial);
+                        alert("Ссылка скопирована. Вставь её в разделе «Импорт» в приложении с экрана «Домой».");
+                    }
+                    catch {
+                        alert("Скопируй ссылку из поля вручную.");
+                    }
+                }, children: "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0434\u043B\u044F \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F" })), (0, jsx_runtime_1.jsx)("button", { disabled: !code, className: "primary wide", onClick: () => load(code), children: "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C" })] }));
+}
+
+})(modules["./Forms.tsx"],loadModule);
+modules["./Week.tsx"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Week = Week;
+exports.CalendarForm = CalendarForm;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const lucide_react_1 = require("lucide-react");
+const data_ts_1 = require("./data.ts");
+const calendar_ts_1 = require("./calendar.ts");
+function Week({ db, today, open, save }) {
+    const w = (0, data_ts_1.week)(db, today);
+    const report = (0, data_ts_1.checkIn)(db, today);
+    const tasks = (0, data_ts_1.reminders)(db, today);
+    const skipped = w.skipped.includes(today);
+    const complete = w.done.size >= 3;
+    const gaps = w.standard.filter((d) => d < today && !w.done.has(d));
+    function toggleSkip(date) {
+        save({
+            ...db,
+            skipped: w.skipped.includes(date)
+                ? db.skipped?.filter((d) => d !== date)
+                : [...(db.skipped ?? []), date],
+        });
+    }
+    const projected = w.done.size + w.upcoming.length;
+    const changed = w.upcoming.some((d) => !w.standard.includes(d));
+    const plan = w.upcoming
+        .map((date, i) => data_ts_1.dayNames[w.dates.indexOf(date)].toLowerCase() +
+        " " +
+        (i % 2 ? (w.plan === "А" ? "Б" : "А") : w.plan))
+        .join(" · ");
+    const rest = w.lastDay === (0, data_ts_1.shift)(today, -1);
+    const message = complete
+        ? "План выполнен. Следующая тренировка " +
+            w.plan +
+            " — " +
+            (0, data_ts_1.pretty)(w.nextDate) +
+            "."
+        : projected === 0
+            ? "На этой неделе занятий не записано. Начни во вторник с плана " +
+                w.plan +
+                ", без двойной нагрузки."
+            : projected < 3
+                ? "На этой неделе по записям получится " +
+                    projected +
+                    " из 3. Не удваивай подходы. Со вторника снова обычный график."
+                : changed
+                    ? "Вариант переноса с днём отдыха между занятиями. Если неудобно, продолжай в обычный день с плана " +
+                        w.plan +
+                        "."
+                    : rest
+                        ? "Сегодня день отдыха. Следующая тренировка " +
+                            w.plan +
+                            " — " +
+                            (0, data_ts_1.pretty)(w.nextDate) +
+                            "."
+                        : w.done.has(today)
+                            ? "Сегодняшняя тренировка учтена. Дальше — " +
+                                w.plan +
+                                ", " +
+                                (0, data_ts_1.pretty)(w.nextDate) +
+                                "."
+                            : w.nextDate === today
+                                ? "Сегодня по плану тренировка " + w.plan + "."
+                                : "Следующая тренировка " +
+                                    w.plan +
+                                    " — " +
+                                    (0, data_ts_1.pretty)(w.nextDate) +
+                                    ".";
+    return ((0, jsx_runtime_1.jsxs)("section", { className: "card weekly", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("div", { className: "row", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, {}), "\u042D\u0442\u0430 \u043D\u0435\u0434\u0435\u043B\u044F"] }), (0, jsx_runtime_1.jsxs)("strong", { children: [w.done.size, " \u0438\u0437 3"] })] }), (0, jsx_runtime_1.jsx)("div", { className: "strip", children: w.dates.map((date, i) => {
+                            const done = w.done.has(date), missed = w.skipped.includes(date), future = w.upcoming.indexOf(date);
+                            const state = done
+                                ? "done"
+                                : missed
+                                    ? "missed"
+                                    : future >= 0
+                                        ? "planned"
+                                        : "";
+                            const name = done
+                                ? "записано"
+                                : missed
+                                    ? "пропуск"
+                                    : future >= 0
+                                        ? "в плане"
+                                        : date < today
+                                            ? "нет записи"
+                                            : "отдых";
+                            return ((0, jsx_runtime_1.jsxs)("div", { className: state, "aria-current": date === today ? "date" : undefined, "aria-label": (0, data_ts_1.pretty)(date) + ", " + name, children: [data_ts_1.dayNames[i], (0, jsx_runtime_1.jsx)("span", { children: done ? (0, jsx_runtime_1.jsx)(lucide_react_1.Check, {}) : missed ? "×" : Number(date.slice(-2)) })] }, date));
+                        }) }), plan && (0, jsx_runtime_1.jsx)("b", { className: "route", children: plan }), (0, jsx_runtime_1.jsx)("p", { children: message }), ((!complete && w.nextDate === today) || skipped) && ((0, jsx_runtime_1.jsxs)("button", { className: "link", onClick: () => toggleSkip(today), children: [skipped ? "Отменить пропуск" : "Сегодня не иду", (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })), gaps.length > 0 && ((0, jsx_runtime_1.jsxs)("details", { className: "gaps", children: [(0, jsx_runtime_1.jsxs)("summary", { children: ["\u0414\u043D\u0438 \u0431\u0435\u0437 \u0437\u0430\u043F\u0438\u0441\u0438 \u00B7 ", gaps.length] }), (0, jsx_runtime_1.jsx)("p", { children: "\u0415\u0441\u043B\u0438 \u0437\u0430\u043D\u0438\u043C\u0430\u043B\u0441\u044F, \u0434\u043E\u0431\u0430\u0432\u044C \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0443 \u0441 \u0444\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0439 \u0434\u0430\u0442\u043E\u0439. \u041F\u0435\u0440\u0435\u043D\u043E\u0441 \u0437\u0430\u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438. \u041E\u0442\u043C\u0435\u0447\u0430\u0439 \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u0435 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0438." }), gaps.map((d) => ((0, jsx_runtime_1.jsxs)("button", { className: "link", onClick: () => toggleSkip(d), children: [(0, data_ts_1.pretty)(d), " \u00B7", " ", w.skipped.includes(d)
+                                        ? "Отменить пропуск"
+                                        : "Отметить пропуск"] }, d)))] }))] }), (0, jsx_runtime_1.jsxs)("div", { className: "todo", children: [(0, jsx_runtime_1.jsx)("h2", { children: "\u041D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F" }), (0, jsx_runtime_1.jsxs)("button", { className: report.due ? "urgent" : "", onClick: () => open("weekly"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Download, {}), (0, jsx_runtime_1.jsxs)("span", { children: [report.due
+                                        ? "Пора отправить отчёт"
+                                        : report.pending
+                                            ? "Отчёт отложен до завтра"
+                                            : report.sent
+                                                ? "Отчёт отмечен отправленным"
+                                                : "Отчёт в чат · " + (0, data_ts_1.pretty)(report.nextSunday), (0, jsx_runtime_1.jsx)("small", { children: report.pending
+                                            ? (0, data_ts_1.pretty)(report.from) + " – " + (0, data_ts_1.pretty)(report.until)
+                                            : report.sent
+                                                ? "Следующий — " + (0, data_ts_1.pretty)(report.nextSunday)
+                                                : "После 3 тренировок или в воскресенье" })] }), (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] }), (tasks.needsWeight || tasks.measurements.length > 0) && ((0, jsx_runtime_1.jsxs)("button", { onClick: () => open("day"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Scale, {}), (0, jsx_runtime_1.jsxs)("span", { children: [tasks.needsWeight
+                                        ? "Утренний вес · " + tasks.morning + " из 3 за 7 дней"
+                                        : "Пора обновить замеры", (0, jsx_runtime_1.jsx)("small", { children: tasks.measurements.length
+                                            ? "Раз в 14 дней · " +
+                                                tasks.measurements
+                                                    .map((k) => data_ts_1.metrics[k].toLowerCase())
+                                                    .join(", ")
+                                            : "Запиши вес утром натощак" })] }), (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })), tasks.needsFood && ((0, jsx_runtime_1.jsxs)("button", { onClick: () => open("food"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Utensils, {}), (0, jsx_runtime_1.jsx)("span", { children: "\u0417\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043F\u0438\u0442\u0430\u043D\u0438\u0435 \u0437\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F" }), (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })), (0, jsx_runtime_1.jsxs)("button", { className: "link", onClick: () => open("calendar"), children: ["\u041D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F \u043D\u0430 iPhone", (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })] })] }));
+}
+function CalendarForm() {
+    const [gym, setGym] = (0, react_1.useState)("19:00"), [review, setReview] = (0, react_1.useState)("20:00");
+    function download() {
+        const url = URL.createObjectURL(new Blob([(0, calendar_ts_1.calendar)(gym, review)], {
+            type: "text/calendar;charset=utf-8",
+        }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "forma.ics";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    return ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("p", { children: "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u043D\u0430\u043F\u043E\u043C\u043D\u0438\u0442 \u0434\u0430\u0436\u0435 \u043F\u0440\u0438 \u0437\u0430\u043A\u0440\u044B\u0442\u043E\u0439 Forma. \u0412\u044B\u0431\u0435\u0440\u0438 \u043C\u0435\u0441\u0442\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F." }), (0, jsx_runtime_1.jsxs)("label", { className: "check", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", checked: !!gym, onChange: () => setGym(gym ? "" : "19:00") }), "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043B\u0430\u043D \u00B7 \u0432\u0442, \u0447\u0442, \u0441\u0431"] }), gym && ((0, jsx_runtime_1.jsx)("input", { type: "time", "aria-label": "\u0412\u0440\u0435\u043C\u044F \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0438", value: gym, onChange: (e) => e.target.value && setGym(e.target.value) })), (0, jsx_runtime_1.jsxs)("label", { className: "check", children: [(0, jsx_runtime_1.jsx)("input", { type: "checkbox", checked: !!review, onChange: () => setReview(review ? "" : "20:00") }), "\u041E\u0442\u0447\u0451\u0442 \u0437\u0430 \u043D\u0435\u0434\u0435\u043B\u044E \u00B7 \u0432\u0441"] }), review && ((0, jsx_runtime_1.jsx)("input", { type: "time", "aria-label": "\u0412\u0440\u0435\u043C\u044F \u043E\u0442\u0447\u0451\u0442\u0430", value: review, onChange: (e) => e.target.value && setReview(e.target.value) })), (0, jsx_runtime_1.jsxs)("button", { className: "primary wide", disabled: !gym && !review, onClick: download, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, {}), "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C .ics"] }), (0, jsx_runtime_1.jsx)("p", { children: "\u0414\u043E\u0431\u0430\u0432\u044C \u0441\u043E\u0431\u044B\u0442\u0438\u044F \u0432 \u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438 \u0435\u0433\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F. \u0415\u0441\u043B\u0438 iPhone \u043D\u0435 \u043F\u0440\u0435\u0434\u043B\u0430\u0433\u0430\u0435\u0442 \u0438\u043C\u043F\u043E\u0440\u0442, \u043E\u0442\u043A\u0440\u043E\u0439 \u0444\u0430\u0439\u043B \u0432\u043E \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u0438 \u0432 \u00AB\u041F\u043E\u0447\u0442\u0435\u00BB." }), (0, jsx_runtime_1.jsx)("p", { children: "\u0412 \u0444\u0430\u0439\u043B\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u043E\u0431\u044B\u0447\u043D\u043E\u0435 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0441\u0430\u0439\u0442. \u041F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443 \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u0435\u0442 \u0441\u0430\u043C\u0430 Forma. \u0421\u043E\u0431\u044B\u0442\u0438\u044F \u0432 \u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0435 \u043E\u0441\u0442\u0430\u043D\u0443\u0442\u0441\u044F \u043F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E, \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0438\u043B\u0438 \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0445 \u043C\u043E\u0436\u043D\u043E \u0442\u0430\u043C \u0436\u0435." })] }));
+}
+
+})(modules["./Week.tsx"],loadModule);
+modules["./main.tsx"]={};
+((exports,require)=>{
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const jsx_runtime_1 = require("react/jsx-runtime");
+const react_1 = require("react");
+const client_1 = require("react-dom/client");
+const lucide_react_1 = require("lucide-react");
+const data_ts_1 = require("./data.ts");
+const demo_ts_1 = require("./demo.ts");
+const Dashboard_tsx_1 = require("./Dashboard.tsx");
+const Forms_tsx_1 = require("./Forms.tsx");
+const Week_tsx_1 = require("./Week.tsx");
+
+const storageKey = "forma.v1";
+const link = location.hash.startsWith("#import=") ? location.href : "";
+if (link)
+    history.replaceState(null, "", location.pathname);
+const sections = [
+    ["Обзор", lucide_react_1.LayoutDashboard],
+    ["Дневник", lucide_react_1.NotebookText],
+    ["Аналитика", lucide_react_1.ChartNoAxesCombined],
+];
+const titles = {
+    add: "Добавить запись",
+    day: "Вес и замеры",
+    food: "Питание и сон",
+    gym: "Тренировка",
+    export: "Экспорт",
+    weekly: "Отчёт за неделю",
+    calendar: "Календарь iPhone",
+    settings: "Настройки",
+    import: "Импорт",
+    start: "Мой дневник",
+};
+function initial() {
+    const raw = localStorage.getItem(storageKey);
+    return raw ? data_ts_1.schema.parse(JSON.parse(raw)) : null;
+}
+function App() {
+    const [db, setDb] = (0, react_1.useState)(initial), [today, setToday] = (0, react_1.useState)((0, data_ts_1.dateStr)()), [page, pageTo] = (0, react_1.useState)(0), [filter, filterTo] = (0, react_1.useState)(0);
+    const [modal, show] = (0, react_1.useState)(link ? "import" : null), [edit, setEdit] = (0, react_1.useState)(), [toast, say] = (0, react_1.useState)("");
+    const dialog = (0, react_1.useRef)(null), [draft, refresh] = (0, react_1.useState)(0);
+    const demo = !db, view = db ?? (0, demo_ts_1.example)();
+    function close() {
+        show(null);
+        setEdit(undefined);
+        refresh(draft + 1);
+    }
+    function navigate(n) {
+        pageTo(n);
+        filterTo(0);
+        window.scrollTo(0, 0);
+    }
+    const open = (m, e) => {
+        if (m === "log" || m === "analysis")
+            return navigate(m === "log" ? 1 : 2);
+        if (e && demo) {
+            show("start");
+            return;
+        }
+        setEdit(e);
+        show(m);
+    };
+    function save(data) {
+        try {
+            const result = data_ts_1.schema.parse(data);
+            localStorage.setItem(storageKey, JSON.stringify(result));
+            if ((modal === "gym" && !edit) || modal === "import")
+                localStorage.removeItem(Forms_tsx_1.draftKey);
+            setDb(result);
+            say("Сохранено на устройстве");
+            close();
+        }
+        catch {
+            alert("Запись не сохранена. Проверь значения и свободное место на устройстве.");
+        }
+    }
+    (0, react_1.useEffect)(() => {
+        if (modal) {
+            dialog.current?.showModal();
+            dialog.current?.scrollTo(0, 0);
+            document.body.style.overflow = "hidden";
+        }
+        else {
+            dialog.current?.close();
+            document.body.style.overflow = "";
+        }
+    }, [modal]);
+    (0, react_1.useEffect)(() => {
+        const t = setTimeout(() => say(""), 2400);
+        return () => clearTimeout(t);
+    }, [toast]);
+    (0, react_1.useEffect)(() => {
+        const update = () => setToday((0, data_ts_1.dateStr)());
+        const t = setInterval(update, 30000);
+        window.addEventListener("pageshow", update);
+        document.addEventListener("visibilitychange", update);
+        return () => {
+            clearInterval(t);
+            window.removeEventListener("pageshow", update);
+            document.removeEventListener("visibilitychange", update);
+        };
+    }, []);
+    const props = { db: view, open, today }, form = { db: db ?? data_ts_1.empty, save, entry: edit, close };
+    const entries = (0, data_ts_1.recent)(view).filter((e) => filter === 0 || e.kind === (filter === 1 ? "gym" : "day"));
+    return ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("header", { children: (0, jsx_runtime_1.jsxs)("div", { className: "wrap top", children: [(0, jsx_runtime_1.jsxs)("button", { className: "logo", "aria-label": "Forma", onClick: () => navigate(0), children: [(0, jsx_runtime_1.jsx)("svg", { viewBox: "0 0 42 32", children: (0, jsx_runtime_1.jsx)("path", { fill: "currentColor", d: "M0 30 10 2H19L9 30ZM12 30 22 2H31L21 30ZM26 24 34 2H43L35 24Z" }) }), "FORMA"] }), (0, jsx_runtime_1.jsx)("nav", { children: sections.map(([title, Icon], i) => ((0, jsx_runtime_1.jsxs)("button", { className: page === i ? "selected" : "", onClick: () => navigate(i), children: [(0, jsx_runtime_1.jsx)(Icon, {}), title] }, title))) }), (0, jsx_runtime_1.jsxs)("div", { className: "tools", children: [(0, jsx_runtime_1.jsxs)("button", { className: "export", "aria-label": "\u042D\u043A\u0441\u043F\u043E\u0440\u0442", onClick: () => show("export"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Download, {}), (0, jsx_runtime_1.jsx)("span", { children: "\u042D\u043A\u0441\u043F\u043E\u0440\u0442" })] }), (0, jsx_runtime_1.jsx)("button", { className: "icon", "aria-label": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", onClick: () => show("settings"), children: (0, jsx_runtime_1.jsx)(lucide_react_1.Settings2, {}) })] })] }) }), (0, jsx_runtime_1.jsxs)("main", { className: "wrap", children: [(0, jsx_runtime_1.jsxs)("div", { className: "heading row", children: [(0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsx)("h1", { children: ["Мой прогресс", "Дневник", "Аналитика"][page] }), demo ? ((0, jsx_runtime_1.jsxs)("button", { className: "demo", onClick: () => show("start"), children: ["\u041F\u0440\u0438\u043C\u0435\u0440 \u0434\u0430\u043D\u043D\u044B\u0445 \u00B7 \u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0432\u043E\u0439 \u0434\u043D\u0435\u0432\u043D\u0438\u043A ", (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] })) : ((0, jsx_runtime_1.jsx)("div", { className: "date", children: new Date(today + "T12:00").toLocaleDateString("ru-RU", {
+                                            weekday: "long",
+                                            day: "numeric",
+                                            month: "long",
+                                            year: "numeric",
+                                        }) }))] }), (0, jsx_runtime_1.jsxs)("button", { className: "primary add", "aria-label": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C", onClick: () => show("add"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Plus, {}), (0, jsx_runtime_1.jsx)("span", { children: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" })] })] }), page === 0 ? ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [db && (0, jsx_runtime_1.jsx)(Week_tsx_1.Week, { ...props, save: save }), (0, jsx_runtime_1.jsx)(Dashboard_tsx_1.Home, { ...props })] })) : page === 2 ? ((0, jsx_runtime_1.jsx)(Dashboard_tsx_1.Analytics, { ...props })) : ((0, jsx_runtime_1.jsxs)("section", { className: "card log", children: [(0, jsx_runtime_1.jsx)("div", { className: "tabs", children: ["Все", "Тренировки", "Замеры и еда"].map((name, i) => ((0, jsx_runtime_1.jsx)("button", { className: filter === i ? "on" : "", onClick: () => filterTo(i), children: name }, i))) }), !entries.length && ((0, jsx_runtime_1.jsx)("div", { className: "empty", children: "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u0435\u0439" })), entries.map((e) => ((0, jsx_runtime_1.jsxs)("button", { className: "logrow", onClick: () => open(e.kind === "gym" ? "gym" : "day", e), children: [e.kind === "gym" ? (0, jsx_runtime_1.jsx)(lucide_react_1.Dumbbell, {}) : (0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, {}), (0, jsx_runtime_1.jsxs)("div", { children: [(0, jsx_runtime_1.jsxs)("strong", { children: [e.kind === "gym" ? "Тренировка " + e.plan : "Дневник дня", " ", "\u00B7 ", e.kind === "day" && e.approx ? "≈ " : "", e.date.split("-").reverse().join(".")] }), (0, jsx_runtime_1.jsx)("small", { children: e.kind === "gym"
+                                                    ? (0, data_ts_1.stats)(e).sets + " подх. · " + (0, data_ts_1.stats)(e).reps + " повт."
+                                                    : data_ts_1.keys
+                                                        .filter((k) => e.values[k] !== undefined)
+                                                        .map((k) => data_ts_1.metrics[k] +
+                                                        " " +
+                                                        (0, data_ts_1.fmt)(e.values[k]) +
+                                                        " " +
+                                                        (0, data_ts_1.unit)(k))
+                                                        .join(" · ") }), e.note && (0, jsx_runtime_1.jsx)("small", { children: e.note })] }), (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] }, e.id)))] })), (0, jsx_runtime_1.jsxs)("footer", { children: [(0, jsx_runtime_1.jsxs)("span", { children: [(0, jsx_runtime_1.jsx)(lucide_react_1.LockKeyhole, {}), "\u0414\u0430\u043D\u043D\u044B\u0435 \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435"] }), (0, jsx_runtime_1.jsxs)("button", { className: "link", onClick: () => show("import"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Upload, {}), "\u0418\u043C\u043F\u043E\u0440\u0442"] })] })] }), (0, jsx_runtime_1.jsx)("dialog", { ref: dialog, onCancel: (e) => {
+                    e.preventDefault();
+                    close();
+                }, onClick: (e) => {
+                    if (e.target === dialog.current)
+                        close();
+                }, children: modal && ((0, jsx_runtime_1.jsxs)("div", { className: "sheet", children: [(0, jsx_runtime_1.jsxs)("div", { className: "row modalhead", children: [(0, jsx_runtime_1.jsxs)("h2", { children: [titles[modal], edit?.kind === "gym" ? " " + edit.plan : ""] }), (0, jsx_runtime_1.jsx)("button", { className: "icon", "aria-label": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", onClick: close, children: (0, jsx_runtime_1.jsx)(lucide_react_1.X, {}) })] }), demo &&
+                            ["gym", "day", "food", "export", "settings"].includes(modal) && ((0, jsx_runtime_1.jsx)("p", { className: "hint", children: modal === "export"
+                                ? "Это пример отчёта с вымышленными данными."
+                                : "При сохранении откроется твой дневник без демонстрационных записей." })), modal === "start" && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)("p", { children: "\u0421\u0435\u0439\u0447\u0430\u0441 \u043F\u043E\u043A\u0430\u0437\u0430\u043D \u043F\u0440\u0438\u043C\u0435\u0440. \u0417\u0430\u0433\u0440\u0443\u0437\u0438 \u0441\u0432\u043E\u0438 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u043D\u0430\u0447\u043D\u0438 \u0441 \u043F\u0443\u0441\u0442\u043E\u0439 \u0438\u0441\u0442\u043E\u0440\u0438\u0438." }), (0, jsx_runtime_1.jsxs)("button", { className: "primary wide", onClick: () => show("import"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Upload, {}), "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0434\u043D\u0435\u0432\u043D\u0438\u043A"] }), (0, jsx_runtime_1.jsx)("button", { className: "soft wide", onClick: () => show("settings"), children: "\u041D\u0430\u0447\u0430\u0442\u044C \u0441 \u043D\u0443\u043B\u044F" })] })), modal === "add" &&
+                            [
+                                ["gym", lucide_react_1.Dumbbell, "Тренировка"],
+                                ["day", lucide_react_1.Scale, "Вес и замеры"],
+                                ["food", lucide_react_1.Utensils, "Питание и сон"],
+                                ["import", lucide_react_1.Upload, "Импорт"],
+                            ].map(([m, Icon, name]) => ((0, jsx_runtime_1.jsxs)("button", { className: "option", onClick: () => show(m), children: [(0, jsx_runtime_1.jsx)(Icon, {}), name, (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, {})] }, m))), modal === "gym" && (0, jsx_runtime_1.jsx)(Forms_tsx_1.Gym, { ...form }), (modal === "day" || modal === "food") && ((0, jsx_runtime_1.jsx)(Forms_tsx_1.Daily, { ...form, foodFirst: modal === "food" })), modal === "settings" && ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(Forms_tsx_1.Settings, { ...form }), (0, jsx_runtime_1.jsxs)("button", { className: "soft wide", onClick: () => show("calendar"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, {}), "\u041D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F \u043D\u0430 iPhone"] }), (0, jsx_runtime_1.jsx)("hr", {}), (0, jsx_runtime_1.jsxs)("button", { className: "soft wide", onClick: () => show("import"), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Upload, {}), "\u0418\u043C\u043F\u043E\u0440\u0442"] }), (0, jsx_runtime_1.jsx)("p", { children: "\u0414\u043D\u0435\u0432\u043D\u0438\u043A \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u043E. \u0414\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430 \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u0439 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0441\u043E\u0445\u0440\u0430\u043D\u0438 JSON \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \u00AB\u042D\u043A\u0441\u043F\u043E\u0440\u0442\u00BB. \u041D\u0430 iPhone \u043E\u0442\u043A\u0440\u043E\u0439 \u0441\u0430\u0439\u0442 \u0432 Safari \u0438 \u0432\u044B\u0431\u0435\u0440\u0438 \u00AB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\u00BB \u2192 \u00AB\u041D\u0430 \u044D\u043A\u0440\u0430\u043D \u0414\u043E\u043C\u043E\u0439\u00BB." })] })), modal === "calendar" && (0, jsx_runtime_1.jsx)(Week_tsx_1.CalendarForm, {}), (modal === "export" || modal === "weekly") && ((0, jsx_runtime_1.jsx)(Forms_tsx_1.Export, { db: view, weekly: modal === "weekly", save: db ? save : undefined, today: today })), modal === "import" && ((0, jsx_runtime_1.jsx)(Forms_tsx_1.ImportData, { db: db ?? data_ts_1.empty, initial: link, save: save }))] })) }), toast && (0, jsx_runtime_1.jsx)("div", { role: "status", children: toast })] }));
+}
+const root = (0, client_1.createRoot)(document.getElementById("root"));
+try {
+    initial();
+    root.render((0, jsx_runtime_1.jsx)(App, {}));
+}
+catch {
+    root.render((0, jsx_runtime_1.jsxs)("main", { className: "wrap", children: [(0, jsx_runtime_1.jsx)("h1", { children: "\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u0434\u043D\u0435\u0432\u043D\u0438\u043A\u0443" }), (0, jsx_runtime_1.jsx)("p", { children: "\u041F\u0440\u043E\u0432\u0435\u0440\u044C, \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u043E \u043B\u0438 \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0434\u0430\u043D\u043D\u044B\u0445 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u0421\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 \u043D\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u044B." })] }));
+}
+if (true && "serviceWorker" in navigator)
+    navigator.serviceWorker.register("./sw.js").catch(console.warn);
+
+})(modules["./main.tsx"],loadModule);
+}

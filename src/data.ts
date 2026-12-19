@@ -75,6 +75,9 @@ export const schema = z
     defaults: z.record(z.string(), value).optional(),
     height: value.optional(),
     calories: value.positive().optional(),
+    skipped: z.array(z.iso.date()).max(20000).optional(),
+    sentWeek: z.iso.date().optional(),
+    remindAfter: z.iso.date().optional(),
     entries: z.array(entry).max(20000),
   })
   .refine(
@@ -129,15 +132,116 @@ export const loadLabel = (i: Exercise) =>
     : i.load === undefined
       ? "—"
       : fmt(i.load) + " " + i.unit;
+export const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+export function monday(date: string) {
+  return shift(date, -((new Date(date + "T12:00").getDay() + 6) % 7));
+}
+export function week(db: DB, today = dateStr()) {
+  const start = monday(today);
+  const dates = dayNames.map((_, i) => shift(start, i));
+  const history = gyms(db).filter(
+    (w) => w.date <= today && w.items.some((i) => i.reps.length),
+  );
+  const done = new Set(
+    history.filter((w) => w.date >= start).map((w) => w.date),
+  );
+  const last = history.find((w) => w.plan !== "Своя");
+  const plan = last?.plan === "А" ? "Б" : "А";
+  const standard = [dates[1], dates[3], dates[5]];
+  const skipped = dates.filter(
+    (d) => d <= today && db.skipped?.includes(d) && !done.has(d),
+  );
+  // Try the usual dates first. Shift sessions only if that gives an extra
+  // training day, always leaving a free day between sessions.
+  const available = dates.filter(
+    (d) =>
+      d >= today &&
+      !skipped.includes(d) &&
+      (!history.length || d >= shift(history[0].date, 2)),
+  );
+  const remaining = Math.max(0, 3 - done.size);
+  let upcoming: string[] = [];
+  let score = -1;
+  function choose(candidate: string[], offset: number) {
+    const value =
+      candidate.length * 10 +
+      candidate.filter((d) => standard.includes(d)).length;
+    if (value > score) {
+      upcoming = candidate;
+      score = value;
+    }
+    if (candidate.length === remaining) return;
+    for (let i = offset; i < available.length; i++) {
+      if (!candidate.length || available[i] >= shift(candidate.at(-1)!, 2))
+        choose([...candidate, available[i]], i + 1);
+    }
+  }
+  choose([], 0);
+  const nextDate = upcoming[0] ?? shift(start, 8);
+  return {
+    start,
+    dates,
+    done,
+    skipped,
+    standard,
+    upcoming,
+    plan,
+    nextDate,
+    lastDay: history[0]?.date,
+  } as const;
+}
 export function next(db: DB, today = dateStr()) {
-  const last = gyms(db).find((w) => w.plan !== "Своя");
-  let date = today;
-  while (
-    ![2, 4, 6].includes(new Date(date + "T12:00").getDay()) ||
-    gyms(db).some((w) => w.date === date)
-  )
-    date = shift(date, 1);
-  return { date, plan: last?.plan === "А" ? "Б" : "А" } as const;
+  const w = week(db, today);
+  return { date: w.nextDate, plan: w.plan };
+}
+export function checkIn(db: DB, today = dateStr()) {
+  const w = week(db, today);
+  const sunday = w.dates[6];
+  const ready = w.done.size >= 3 || today === sunday;
+  const previous = shift(sunday, -7);
+  const hasData = (end: string) =>
+    db.entries.some((e) => e.date >= shift(end, -6) && e.date <= end) ||
+    db.skipped?.some((d) => d >= shift(end, -6) && d <= end);
+  const pending = [...(ready ? [sunday] : []), previous].find(
+    (end) => end > (db.sentWeek ?? "") && hasData(end),
+  );
+  const end = pending ?? sunday;
+  const from = shift(end, -6);
+  const until = today < end ? today : end;
+  const sent = db.sentWeek === end;
+  const due = !!pending && !(db.remindAfter && db.remindAfter > today);
+  return {
+    from,
+    until,
+    end,
+    sent,
+    due,
+    pending: !!pending,
+    nextSunday: sent ? shift(sunday, 7) : sunday,
+  };
+}
+export function reminders(db: DB, today = dateStr()) {
+  const all = days(db).filter((d) => d.date <= today && !d.approx);
+  const measurements = (["waist", "arm", "chest"] as const).filter(
+    (k) =>
+      !all.some((d) => d.values[k] !== undefined && d.date > shift(today, -14)),
+  );
+  const morning = trend(db, today).a.n;
+  return {
+    measurements,
+    morning,
+    needsWeight:
+      morning < 3 &&
+      !all.some(
+        (d) =>
+          d.date === today &&
+          d.context === contexts[0] &&
+          d.values.weight !== undefined,
+      ),
+    needsFood: !all.some(
+      (d) => d.date === today && d.values.kcal !== undefined,
+    ),
+  };
 }
 type Template = [string, number, string, Exercise["unit"]];
 const plans: Record<Plan, Template[]> = {
@@ -211,8 +315,19 @@ export function strength(db: DB, w: Workout, i: Exercise) {
     return;
   return sum(i.reps) - sum(prev.reps);
 }
-export function report(db: DB) {
-  const t = trend(db);
+export function report(db: DB, from?: string, until = dateStr()) {
+  const t = trend(db, until);
+  const inRange = (date: string) => date <= until && (!from || date >= from);
+  const entries = recent(db).filter((e) => inRange(e.date));
+  const sessions = gyms(db).filter((w) => inRange(w.date));
+  const count = new Set(sessions.map((w) => w.date)).size;
+  const future = next(db);
+  const skipped =
+    db.skipped?.filter(
+      (d) => inRange(d) && !sessions.some((w) => w.date === d),
+    ) ?? [];
+  const weekly = from === monday(until);
+
   const lines = [
     "Дневник набора массы • " + dateStr(),
     "Цель " +
@@ -221,9 +336,36 @@ export function report(db: DB) {
       (db.height ? " · рост " + db.height + " см" : "") +
       (db.calories ? " · цель " + db.calories + " ккал/день" : ""),
   ];
+  lines.push(
+    "Период — " + (from ?? "начало дневника") + " — " + until,
+    "График — Вт, Чт, Сб. Цель — 3 дня в неделю. Записано дней с тренировками — " +
+      count +
+      (weekly ? " из 3" : "") +
+      ".",
+    "Подходов — " +
+      sum(sessions.map((w) => stats(w).sets)) +
+      ", повторений — " +
+      sum(sessions.map((w) => stats(w).reps)) +
+      ".",
+    "Следующая по текущему плану — " + future.plan + " (" + future.date + ").",
+  );
+  if (skipped.length)
+    lines.push(
+      "Отмеченные пропуски — " +
+        skipped.join(", ") +
+        ". Переносы учтены по факту.",
+    );
+  if (weekly && count < 3)
+    lines.push(
+      "До цели по записям не хватает дней — " +
+        (3 - count) +
+        ". Без записи посещение неизвестно.",
+    );
   if (t.a.n)
     lines.push(
-      "Утренний вес за 7 дней в среднем " +
+      "Утренний вес за 7 дней по " +
+        until +
+        " в среднем " +
         fmt(t.a.avg!) +
         " кг (" +
         t.a.n +
@@ -232,7 +374,7 @@ export function report(db: DB) {
           ? " · к предыдущей неделе " + sign(t.change) + " кг"
           : ""),
     );
-  for (const e of recent(db).reverse()) {
+  for (const e of entries.reverse()) {
     lines.push("", (e.kind === "day" && e.approx ? "≈ " : "") + e.date);
     if (e.kind === "day") {
       lines.push(
@@ -282,7 +424,7 @@ export function report(db: DB) {
   return lines
     .concat(
       "",
-      "Оцени динамику с учётом условий замеров и предложи цели на следующую тренировку.",
+      "Оцени динамику с учётом условий замеров и фактического графика. Предложи цели на следующую тренировку и план недели без удвоения нагрузки.",
     )
     .join("\n");
 }

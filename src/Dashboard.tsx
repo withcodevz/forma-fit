@@ -29,6 +29,7 @@ import {
   measures,
   metrics,
   next,
+  week as trainingWeek,
   pretty,
   shift,
   sign,
@@ -44,7 +45,15 @@ import {
   type Workout,
 } from "./data.ts";
 export type Open = (
-  page: "gym" | "day" | "food" | "settings" | "log" | "analysis",
+  page:
+    | "gym"
+    | "day"
+    | "food"
+    | "settings"
+    | "log"
+    | "analysis"
+    | "weekly"
+    | "calendar",
   entry?: Entry,
 ) => void;
 export type Props = { db: DB; today: string; open: Open };
@@ -579,9 +588,8 @@ function Analysis({ db, today, compact, open }: Props & { compact?: boolean }) {
             </p>
           )}
           <p>
-            За 7 дней тренировок{" "}
-            <b>{gyms(db).filter((w) => w.date >= shift(today, -6)).length}</b>{" "}
-            из 3 по плану.
+            На этой неделе дней с тренировками{" "}
+            <b>{trainingWeek(db, today).done.size}</b> из 3 по плану.
           </p>
           {w?.shoulder && <p>Плечо на последней тренировке — {w.shoulder}.</p>}
         </>

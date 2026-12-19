@@ -40,6 +40,7 @@ import {
   Settings,
 } from "./Forms.tsx";
 
+import { Week, CalendarForm } from "./Week.tsx";
 import "./style.css";
 
 const storageKey = "forma.v1";
@@ -56,6 +57,8 @@ const titles = {
   food: "Питание и сон",
   gym: "Тренировка",
   export: "Экспорт",
+  weekly: "Отчёт за неделю",
+  calendar: "Календарь iPhone",
   settings: "Настройки",
   import: "Импорт",
   start: "Мой дневник",
@@ -126,8 +129,15 @@ function App() {
     return () => clearTimeout(t);
   }, [toast]);
   useEffect(() => {
-    const t = setInterval(() => setToday(dateStr()), 30000);
-    return () => clearInterval(t);
+    const update = () => setToday(dateStr());
+    const t = setInterval(update, 30000);
+    window.addEventListener("pageshow", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("pageshow", update);
+      document.removeEventListener("visibilitychange", update);
+    };
   }, []);
   const props = { db: view, open, today },
     form = { db: db ?? empty, save, entry: edit, close };
@@ -211,7 +221,10 @@ function App() {
           </button>
         </div>
         {page === 0 ? (
-          <Home {...props} />
+          <>
+            {db && <Week {...props} save={save} />}
+            <Home {...props} />
+          </>
         ) : page === 2 ? (
           <Analytics {...props} />
         ) : (
@@ -342,6 +355,10 @@ function App() {
             {modal === "settings" && (
               <>
                 <Settings {...form} />
+                <button className="soft wide" onClick={() => show("calendar")}>
+                  <CalendarDays />
+                  Напоминания на iPhone
+                </button>
                 <hr />
                 <button className="soft wide" onClick={() => show("import")}>
                   <Upload />
@@ -354,7 +371,15 @@ function App() {
                 </p>
               </>
             )}
-            {modal === "export" && <Export db={view} />}
+            {modal === "calendar" && <CalendarForm />}
+            {(modal === "export" || modal === "weekly") && (
+              <Export
+                db={view}
+                weekly={modal === "weekly"}
+                save={db ? save : undefined}
+                today={today}
+              />
+            )}
             {modal === "import" && (
               <ImportData db={db ?? empty} initial={link} save={save} />
             )}
